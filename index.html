@@ -49,6 +49,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   #stage-shade::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,black 30%,transparent 75%);opacity:.9}
   #stage-shade::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),var(--cyan),transparent);opacity:.9}
   .hidden{display:none!important}
+  html,body{overscroll-behavior:none}
+  body.game-on{overflow:hidden;height:100svh}
+  #scene canvas{touch-action:none}
+  .host-box{background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:12px;padding:12px;margin-bottom:6px}
+  .host-code{font-family:var(--disp);font-weight:700;letter-spacing:.14em;text-align:center;color:var(--gold);background:rgba(0,0,0,.4);border:1px dashed rgba(255,195,51,.55);border-radius:10px;padding:10px 8px;margin-top:10px;font-size:1.05rem;word-break:break-all}
+  .host-box .row2 input{flex:1;min-width:0}
+  #heal-flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(55,255,154,.35) 100%);opacity:0;transition:opacity .3s}
 
   /* ---------- LOBBY ---------- */
   #lobby{position:absolute;inset:0;overflow-y:auto;padding:18px 18px 42px;display:flex;flex-direction:column;align-items:center}
@@ -337,6 +344,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   <!-- HUD -->
   <div id="hud" class="hidden">
+    <div id="heal-flash"></div>
     <div id="vignette"></div><div id="dmg-flash"></div><div id="scope"></div>
     <div id="minimap-wrap"><canvas id="minimap" width="148" height="148"></canvas></div>
     <div id="hud-loc">FOUNDRY NINE · SOUTH SPAWN</div>
@@ -440,7 +448,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   <div id="howto" class="overlay hidden">
     <div class="sheet">
       <h2>How to play</h2>
-      <p>Pick a callsign, an arena and a mode, then hit <b>PLAY</b>. You drop straight into a 3D fight against bots that flank, push and hold angles. No waiting for a server, no downloads.</p>
+      <p>Pick a callsign, an arena and a mode, then hit <b>PLAY</b>. You drop straight into a 3D fight against bots that pathfind around buildings, flank, dodge, retreat and heal. No waiting for a server, no downloads. To host, tap <b>Host game</b> in the lobby: you get a room code that locks in your arena, mode, difficulty and squad size for friends to join with.</p>
       <h3>Team match</h3>
       <p>Blue vs Red, elimination rounds on a shorter 90-second clock. Win a round by taking out the whole enemy team. <b>First team to 7 rounds takes the match</b>, so every round counts and matches stay snappy.</p>
       <h3>Rubies &amp; the shop</h3>
@@ -448,7 +456,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <h3>Free-for-all</h3>
       <p>Everyone for themselves, instant respawns. <b>First to 20 eliminations wins.</b></p>
       <h3>Controls</h3>
-      <p><b>WASD</b> move · <b>Mouse</b> aim · <b>Click</b> shoot · <b>Right-click</b> aim down sights (railgun zooms) · <b>Q</b> dash (3-second cooldown) · <b>R</b> reload · <b>1 – 6</b> weapons (shop weapons unlock first) · <b>Shift</b> sprint · <b>Space</b> jump · <b>Tab</b> scoreboard · <b>Esc</b> pause. Health regenerates if you stay out of fire for 4 seconds, so break line of sight to recover. On a phone or tablet, use the on-screen stick and buttons, including DASH.</p>
+      <p><b>WASD</b> move · <b>Mouse</b> aim · <b>Click</b> shoot · <b>Right-click</b> aim down sights (railgun zooms) · <b>Q</b> dash (3-second cooldown) · <b>R</b> reload · <b>1 – 6</b> weapons (shop weapons unlock first) · <b>Shift</b> sprint · <b>Space</b> jump · <b>Tab</b> scoreboard · <b>Esc</b> pause. While you play, the page is locked in place: Space always jumps and never scrolls the page. Health regenerates if you stay out of fire for 4 seconds, and every map has glowing green <b>healing stations</b>: stand on a pad to heal fast (watch its charge), but bots use them too. On a phone or tablet, use the on-screen stick and buttons, including DASH.</p>
       <button class="btn primary" id="btn-howto-close">Got it</button>
     </div>
   </div>
@@ -517,12 +525,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     <div class="brand">
       <div class="presented-badge"><i>ID</i> Presented by <b>Ishaan Dokania</b></div>
       <h1><span class="thin">NOVA</span> <span class="strike">BREACH</span></h1>
-      <div class="hero-sub">Browser FPS &nbsp;<span>///</span>&nbsp; Dash &amp; Regen &nbsp;<span>///</span>&nbsp; Three Original Arenas</div>
+      <div class="hero-sub">Browser FPS &nbsp;<span>///</span>&nbsp; Dash, Jump &amp; Heal Stations &nbsp;<span>///</span>&nbsp; Three GIANT Living Arenas</div>
       <div><a class="site-link" href="https://novabreach.onrender.com" target="_blank" rel="noopener"><span class="dot"></span>Play at novabreach.onrender.com</a></div>
       <div class="byline">
-        <span class="chip hot"><strong>New:</strong>&nbsp;Elite bots, detailed city arenas &amp; full leaderboard</span>
-        <span class="chip"><strong>3</strong> Original arenas</span>
-        <span class="chip"><strong>7</strong> Bots per match</span>
+        <span class="chip hot"><strong>New:</strong>&nbsp;Ultra bots, giant living maps, healing stations &amp; room-code hosting</span>
+        <span class="chip"><strong>3</strong> Giant arenas · up to 168m across</span>
+        <span class="chip"><strong>10</strong> Bots max per match</span>
         <span class="chip"><strong>6</strong> Weapons · Ruby shop</span>
         <span class="chip">Phone + PC</span>
       </div>
@@ -556,9 +564,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
         <label class="flabel">Arena</label>
         <div class="map-cards" id="map-cards">
-          <button class="map-card on" data-map="foundry"><div class="swatch" style="background:linear-gradient(135deg,#3a2f28,#8a5a34 55%,#d99a4e)"></div><b>Foundry Nine</b><span>Old-town streets, MID corner, sunset lanes</span></button>
-          <button class="map-card" data-map="canopy"><div class="swatch" style="background:linear-gradient(135deg,#1e3a24,#3f7a3a 55%,#9dc86e)"></div><b>Canopy Ruins</b><span>Ruined stone town, trees, sneaky flanks</span></button>
-          <button class="map-card" data-map="helios"><div class="swatch" style="background:linear-gradient(135deg,#2a2138,#6b4a8a 55%,#e8875a)"></div><b>Helios Deck</b><span>Sunset port town, tall blocks, long lanes</span></button>
+          <button class="map-card on" data-map="foundry"><div class="swatch" style="background:linear-gradient(135deg,#16283f,#3f6d9e 55%,#d9b25f)"></div><b>Neo City Prime</b><span>HUGE downtown · 160m across, towers, park, plaza, string-light streets</span></button>
+          <button class="map-card" data-map="canopy"><div class="swatch" style="background:linear-gradient(135deg,#33424f,#7d94a6 55%,#ffffff)"></div><b>Himalaya Ridge</b><span>Massive snowy peaks, pine forest, cabins, watchtowers, ridge paths</span></button>
+          <button class="map-card" data-map="helios"><div class="swatch" style="background:linear-gradient(135deg,#7a2e1d,#d9822e 55%,#14b8a6)"></div><b>Souk District</b><span>Packed Indian/Arab bazaar · domes, minarets, market stalls, spice alleys</span></button>
         </div>
 
         <label class="flabel">Bot difficulty</label>
@@ -566,6 +574,26 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           <button data-diff="easy">Rookie</button>
           <button data-diff="normal" class="on">Veteran</button>
           <button data-diff="hard">Nightmare</button>
+        </div>
+
+        <label class="flabel">Host a game · private room code</label>
+        <div class="host-box">
+          <div class="row2">
+            <button class="btn primary" id="btn-host" type="button">Host game</button>
+            <button class="btn" id="btn-copy-code" type="button" disabled>Copy code</button>
+          </div>
+          <div class="host-code" id="host-code">No room yet · tap Host game</div>
+          <div class="row2" style="margin-top:8px">
+            <input type="text" id="join-code" placeholder="Room code, e.g. NB-X7K2P-4821" maxlength="22" />
+            <button class="btn" id="btn-join" type="button">Join</button>
+          </div>
+          <label class="flabel" style="margin-top:10px">Squad size · host picks</label>
+          <div class="seg" id="bots-seg">
+            <button data-bots="5">5 bots</button>
+            <button data-bots="7" class="on">7 bots</button>
+            <button data-bots="10">10 bots</button>
+          </div>
+          <p class="tiny" style="margin-bottom:0">Hosting runs on this device: the code locks in the arena, mode, difficulty and squad size. Share the code with friends, they open Nova Breach, tap Join, and drop into the exact same setup, then you compare scores on the full leaderboard.</p>
         </div>
 
         <label class="flabel">Graphics</label>
@@ -590,18 +618,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         <h2><span class="status-dot"></span>Match status · Ready to drop</h2>
         <div class="kv"><span>Session</span><b>Local · runs on your device</b></div>
         <div class="kv"><span>Players</span><b>1 (you) + bots</b></div>
-        <div class="kv"><span>Bots ready</span><b>7 operators</b></div>
+        <div class="kv"><span>Bots ready</span><b id="status-bots">7 operators · pathfinding AI</b></div>
         <div class="kv"><span>Server wait</span><b>None · starts instantly</b></div>
         <div class="kv"><span>Website</span><b><a href="https://novabreach.onrender.com" target="_blank" rel="noopener">novabreach.onrender.com</a></b></div>
         <div class="kv"><span>Death penalty</span><b>−10 rubies per death</b></div>
         <div class="kv"><span>Mode</span><b id="status-mode">Squad Clash · First to 7 rounds</b></div>
-        <div class="kv"><span>Arena</span><b id="status-map">Foundry Nine</b></div>
+        <div class="kv"><span>Arena</span><b id="status-map">Neo City Prime</b></div>
         <h2 style="margin-top:22px">Built different</h2>
         <ul class="feat">
           <li><b>Dash on Q</b> — burst sideways out of a bad angle</li>
           <li><b>Health regen</b> — survive, fall back, re-engage</li>
           <li><b>Shorter matches</b> — first to 7, 90-second rounds</li>
-          <li><b>3 original arenas</b> with their own layouts</li>
+          <li><b>3 giant arenas</b> · city, snowy mountains, packed souk</li>
+          <li><b>Healing stations</b> · glowing green pads all over every map</li>
+          <li><b>Host a game</b> · room codes lock in your setup for friends</li>
+          <li><b>Pathfinding bots</b> · BFS navigation, flanks, retreats to heal</li>
+          <li><b>Living world</b> · waving flags, drifting snow &amp; dust, market stalls</li>
           <li><b>Live minimap</b>, kill feed &amp; hitmarkers</li>
           <li><b>Rubies</b> — earn them for kills &amp; wins, spend them in the shop</li>
           <li><b>Google sign-in</b> — profile + a +50 ruby bonus</li>
@@ -670,9 +702,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <div class="old">
         <h3>THE THREE ARENAS</h3>
         <ul>
-          <li><b style="color:#fff">Foundry Nine</b> — old-town foundry streets: sandstone blocks with lit windows and shutters, a signed MID corner and two furnace flanks</li>
-          <li><b style="color:#fff">Canopy Ruins</b> — a ruined stone town taken back by trees and grass, built for sneaky flanks</li>
-          <li><b style="color:#fff">Helios Deck</b> — a sunset port town of tall orange blocks, dock signs and the longest sightlines in the game</li>
+          <li><b style="color:#fff">Neo City Prime</b> — a full downtown 160 metres across: tower blocks with lit windows, a park, a plaza, ring roads and signed districts</li>
+          <li><b style="color:#fff">Himalaya Ridge</b> — snowy giant peaks, pine forest, cabins and watchtowers on a 168-metre ridge map with falling snow</li>
+          <li><b style="color:#fff">Souk District</b> — a packed Indian/Arab bazaar: domed rooftops, minarets, colourful market stalls, spice alleys and tea-house signs</li>
         </ul>
       </div>
       <div class="new">
@@ -831,80 +863,43 @@ function onResize(){
    roads: [x, z, w, d] cobblestone streets · signs: [x, z, rotY, text] · lamps/trees/barrels/barriers: [x, z] */
 var MAPS = {
   foundry: {
-    name:"Foundry Nine", size:32, sky:0xf0b183, fog:0xe2a87c, fogFar:118, sun:0xffd9a3, sunI:1.25, amb:0.62, sunPos:[30,26,-24],
-    groundKind:"sand", groundCss:"#cda87a", cobbleCss:"#4c423a", roofCol:0x7a4a32, baseCol:0x57504a, litChance:0.38,
+    name:"Neo City Prime", size:80, sky:0x9fc3e8, fog:0xbcd2e8, fogFar:300, sun:0xfff1cf, sunI:1.3, amb:0.7, sunPos:[60,70,-40],
+    groundKind:"sand", groundCss:"#8f9296", cobbleCss:"#3f454d", roofCol:0x2e3a46, baseCol:0x3c4652, litChance:0.5, domes:false, ambientCol:0xfff3b0,
     facades:[
-      { wall:"#e9cfa3", shutter:"#1e6f6a", trim:"#f4e8d2", door:"#6e3b22" },
-      { wall:"#dda06b", shutter:"#175e5c", trim:"#f7e3c8", door:"#5e3018" },
-      { wall:"#d9b98c", shutter:"#2a7a6e", trim:"#efe0c2", door:"#74452a" }
+      { wall:"#cfd8e2", shutter:"#1d3a5f", trim:"#f2f5f8", door:"#33424f" },
+      { wall:"#e8d9bd", shutter:"#7a4a21", trim:"#faf3e3", door:"#5e3018" },
+      { wall:"#b9c9d6", shutter:"#14524e", trim:"#eef4f6", door:"#22343f" }
     ],
-    buildings:[
-      [-19,-19, 12,10, 11,0],[19,-19, 12,10, 13,1],[-20,3, 10,13, 9,2],[20,3, 10,13, 15,1],
-      [-18,20, 11,9, 8,1],[18,20, 11,9, 10,0],[-12,-24, 7,6, 8,2],[12,-24, 7,6, 9,0],
-      [-12,24, 7,6, 7,0],[12,24, 7,6, 8,2],[-26,-6, 7,8, 12,2],[26,-8, 7,9, 10,0]
-    ],
-    boxes:[
-      [0,-12, 14,2, 1.2,"crate"],[-8,-7, 2,7, 1.1,"crate"],[8,-7, 2,7, 1.1,"crate"],[0,0, 6,6, 1.7,"furn"],
-      [-7,8, 6,2, 1.2,"crate"],[7,8, 6,2, 1.2,"crate"],[0,14, 12,2, 1.2,"crate"],[-14,-13, 2,6, 2.3,"wall"],
-      [14,-13, 2,6, 2.3,"wall"],[-4,-19, 3,3, 1.1,"crate"],[4,19, 3,3, 1.1,"crate"],[-22,12, 4,2, 1.1,"crate"],
-      [22,12, 4,2, 1.1,"crate"],[0,-19, 4,2, 1.0,"crate"],[0,20, 4,2, 1.0,"crate"]
-    ],
-    roads:[[0,0, 11,64],[0,0, 64,11],[0,20, 20,14],[0,-20, 20,14]],
-    signs:[[0,3.7, Math.PI, "MID \u2192"],[0,-3.7, 0, "MID \u2192"],[-15.1,3, Math.PI/2, "\u2190 A"],[15.1,3, -Math.PI/2, "B \u2192"],[-19,-13.8, 0, "FOUNDRY"],[19,-13.8, 0, "A \u00B7 B"],[-18,15.3, 0, "SPAWN"]],
-    lamps:[[-6,-6],[6,6],[-6,14],[6,-14],[0,-24],[0,24]],
-    trees:[], barrels:[[-6,-14],[6,12],[-15,6]], barriers:[[-3,-4, 0],[3,10, 0]],
+    buildings:[[-62,-62,11,10,16,2],[-66,-26,13,9,15,2],[-58,-18,9,9,16,1],[-66,18,9,13,16,0],[-58,26,13,9,19,2],[-26,-66,10,9,18,0],[-18,-58,10,13,11,2],[-26,-26,9,13,25,2],[-18,-18,9,13,27,0],[-26,18,12,13,22,1],[-18,26,11,11,19,0],[-26,58,13,11,18,1],[-18,66,11,13,11,0],[18,-66,11,10,17,1],[26,-58,13,13,22,1],[18,-26,13,12,25,1],[26,-18,11,12,27,2],[18,18,11,13,26,1],[26,26,11,9,23,1],[18,58,12,9,13,1],[26,66,12,12,17,0],[58,-26,12,13,14,0],[66,-18,12,11,20,1],[58,18,9,10,12,0],[66,26,12,13,12,1],[62,62,11,9,12,1]], boxes:[[10,-70,3,3,1.2,crate],[-10,-62,3,3,1.1,wall],[-70,10,3,3,1.2,crate],[-62,-10,3,3,1.0,wall],[10,-53,3,3,1.2,crate],[-10,-45,3,3,1.1,wall],[-53,10,3,3,1.2,crate],[-45,-10,3,3,1.0,wall],[10,-36,3,3,1.2,crate],[-10,-28,3,3,1.1,wall],[-36,10,3,3,1.2,crate],[-28,-10,3,3,1.0,wall],[10,-19,3,3,1.2,crate],[-10,-11,3,3,1.1,wall],[-19,10,3,3,1.2,crate],[-11,-10,3,3,1.0,wall],[10,-2,3,3,1.2,crate],[-10,6,3,3,1.1,wall],[-2,10,3,3,1.2,crate],[6,-10,3,3,1.0,wall],[10,15,3,3,1.2,crate],[-10,23,3,3,1.1,wall],[15,10,3,3,1.2,crate],[23,-10,3,3,1.0,wall],[10,32,3,3,1.2,crate],[-10,40,3,3,1.1,wall],[32,10,3,3,1.2,crate],[40,-10,3,3,1.0,wall],[10,49,3,3,1.2,crate],[-10,57,3,3,1.1,wall],[49,10,3,3,1.2,crate],[57,-10,3,3,1.0,wall],[10,66,3,3,1.2,crate],[-10,74,3,3,1.1,wall],[66,10,3,3,1.2,crate],[74,-10,3,3,1.0,wall],[0,0,7,7,1.8,furn],[-33,33,5,2,1.2,crate],[33,-33,5,2,1.2,crate],[-33,-33,2,5,2.2,wall],[33,33,2,5,2.2,wall]], roads:[[0,0,15,164],[0,0,164,15],[-44,0,9,164],[44,0,9,164],[0,-44,164,9],[0,44,164,9],[-62,62,20,20],[62,-62,20,20]], signs:[[0,8.5,3.14159,"MID ->"],[0,-8.5,0,"MID ->"],[-45,3,1.5708,"<- PARK"],[45,3,-1.5708,"PLAZA ->"],[-22,-14.5,0,"CITY HALL"],[22,14.5,3.14159,"DOWNTOWN"],[0,45.5,3.14159,"NORTH ST"],[0,-45.5,0,"SOUTH ST"]], lamps:[[8,-66],[-8,-55],[8,-44],[-8,-33],[8,-22],[-8,-11],[8,0],[-8,11],[8,22],[-8,33],[8,44],[-8,55],[8,66],[-8,77],[-66,8],[-55,-8],[-44,8],[-33,-8],[-22,8],[-11,-8],[0,8],[11,-8],[22,8],[33,-8],[44,8],[55,-8],[66,8],[77,-8]], trees:[[-66,58],[-58,66],[-62,52],[-52,62],[-70,66],[58,-58],[66,-66],[52,-62]],
+    barrels:[[-12,-20],[12,24],[-24,12]], barriers:[[-4,-6,0],[4,18,0],[-20,-4,1],[20,4,1]],
+    heals:[[0,14],[-62,62],[62,-62],[-62,-30],[62,30],[0,-62],[-30,62],[30,-62]], peaks:[], stalls:[], flags:[[-14,-14,7],[14,14,7],[-14,44,6],[14,-44,6]],
     colors:{ furn:0x8a5a34, pipe:0x5a6b72, crate:0x9a7d4f, wall:0x7d7268 }
   },
   canopy: {
-    name:"Canopy Ruins", size:32, sky:0xeec79b, fog:0xd9b98c, fogFar:110, sun:0xfff0c0, sunI:1.15, amb:0.6, sunPos:[-28,30,-18],
-    groundKind:"grass", groundCss:"#9aa06b", cobbleCss:"#55534a", roofCol:0x5e5a4c, baseCol:0x57504a, litChance:0.3,
+    name:"Himalaya Ridge", size:84, sky:0xaed0ee, fog:0xcfe0ee, fogFar:300, sun:0xffffff, sunI:1.25, amb:0.72, sunPos:[-50,80,-30],
+    groundKind:"snow", groundCss:"#dde5ea", cobbleCss:"#6b5a48", roofCol:0x4a3826, baseCol:0x5a5348, litChance:0.34, domes:false, ambientCol:0xffffff, peakCol:0x6e6a63,
     facades:[
-      { wall:"#cfc4a4", shutter:"#2e6b34", trim:"#e8e2cc", door:"#5e4028" },
-      { wall:"#b7ad8f", shutter:"#3f7a3a", trim:"#ded6ba", door:"#4e3420" },
-      { wall:"#c2b490", shutter:"#285e2c", trim:"#e2dcc4", door:"#68462c" }
+      { wall:"#a89880", shutter:"#4a3220", trim:"#e8dfc8", door:"#4e3420" },
+      { wall:"#8f8272", shutter:"#37474f", trim:"#ded6ba", door:"#3c2a18" },
+      { wall:"#b3a58e", shutter:"#5d4037", trim:"#e2dcc4", door:"#54402a" }
     ],
-    buildings:[
-      [-19,-19, 12,10, 10,0],[19,-19, 12,10, 8,1],[-20,3, 10,13, 12,2],[20,3, 10,13, 6,1],
-      [-18,20, 11,9, 9,2],[18,20, 11,9, 11,0],[-12,-24, 7,6, 7,1],[12,-24, 7,6, 8,2],
-      [-12,24, 7,6, 9,0],[12,24, 7,6, 7,1],[-26,-6, 7,8, 10,0],[26,-8, 7,9, 13,2]
-    ],
-    boxes:[
-      [0,-12, 12,3, 1.6,"ruin"],[-8,-6, 2,7, 1.1,"stone"],[8,-6, 2,7, 1.1,"stone"],[0,2, 5,5, 1.5,"ruin"],
-      [-7,9, 6,2, 1.2,"stone"],[7,9, 6,2, 1.2,"stone"],[0,16, 11,2, 1.6,"ruin"],[-14,-12, 2,6, 2.2,"stone"],
-      [14,-12, 2,6, 2.2,"stone"],[-4,-19, 3,3, 1.0,"stone"],[4,19, 3,3, 1.0,"stone"],[-22,12, 4,2, 1.1,"stone"],
-      [22,-14, 4,2, 1.1,"stone"]
-    ],
-    roads:[[0,0, 10,64],[0,0, 64,10],[-14,18, 16,12],[14,-18, 16,12]],
-    signs:[[0,3.4, Math.PI, "MID \u2192"],[0,-3.4, 0, "MID \u2192"],[-15.1,3, Math.PI/2, "\u2190 A"],[15.1,3, -Math.PI/2, "B \u2192"],[-19,-13.8, 0, "TEMPLE"],[19,-13.8, 0, "RUINS"]],
-    lamps:[[-6,-6],[6,6],[0,0]],
-    trees:[[-9,-15],[9,-15],[-26,-13],[24,15],[-8,16],[6,20],[27,-20],[-25,23],[7,-10],[-7,10],[-3,-19],[3,19]],
-    barrels:[], barriers:[[-4,4, 0],[5,-6, 1]],
-    colors:{ ruin:0x8a8578, stone:0x6f7a5e, crate:0x7a6a48 }
+    buildings:[[-38,-20,10,10,8,0],[30,-38,8,8,9,1],[44,18,10,8,5,2],[-20,38,5,5,17,0],[18,52,10,9,6,1],[-52,44,7,7,9,2],[56,-52,10,10,9,0],[-56,-52,8,7,9,1],[12,-58,7,7,5,2],[-8,20,5,5,17,0],[38,58,8,8,9,1],[-44,-58,7,10,7,2],[60,34,10,8,9,0],[-60,8,8,9,8,1],[24,-14,7,7,8,2],[-28,58,9,10,9,0]], boxes:[[-65,-55,4,2,1.6,rock],[-55,-68,4,2,1.3,rock],[-59,48,3,4,1.6,rock],[-54,72,4,2,2.1,rock],[13,-69,3,2,1.2,rock],[-47,-70,2,3,2.1,rock],[-27,71,2,3,1.7,rock],[-39,35,4,3,1.2,rock],[35,-18,2,3,2.2,rock],[-19,-25,3,4,1.9,rock],[-47,-62,2,2,1.6,rock],[-70,12,3,3,1.1,rock],[-49,-19,4,4,1.3,rock],[22,23,4,3,1.2,rock],[51,-38,3,2,1.9,rock],[-9,-24,2,4,1.9,rock],[69,-22,4,3,2.2,rock],[-52,35,2,2,1.2,rock],[0,-14,10,2,1.4,stone],[0,14,10,2,1.4,stone],[-14,0,2,10,1.4,stone],[14,0,2,10,1.4,stone]], roads:[[0,0,9,172],[0,0,172,9],[-34,34,60,7],[34,-34,60,7],[0,58,90,7],[0,-58,90,7]], signs:[[0,5.5,3.14159,"MID ->"],[0,-5.5,0,"SUMMIT ->"],[-31,3,1.5708,"<- BASE CAMP"],[31,3,-1.5708,"RIDGE ->"],[-38,-14.5,0,"PINE PASS"],[30,-32.5,0,"WATCHTOWER"]], lamps:[[-6,-6],[6,6],[-30,-30],[30,30],[0,-40],[0,40],[-52,0],[52,0]], trees:[[55,-11],[-15,24],[-11,31],[76,49],[-32,-59],[-44,-18],[46,67],[-22,-24],[-72,-59],[-8,29],[38,-13],[-61,-65],[18,59],[70,-43],[-53,16],[-41,39],[8,57],[73,-41],[75,-68],[-72,45],[-68,-71],[-57,47],[-58,-57],[39,63],[18,-65],[-43,11],[14,-55],[45,-57],[30,-69],[51,70],[-73,21],[21,73],[-73,-58],[-56,-53],[-47,-11],[30,8],[23,72],[41,36],[42,62],[-55,56],[55,-69],[47,-71],[-18,-48],[51,48],[-11,-74]],
+    barrels:[], barriers:[[-5,5,0],[6,-8,1]],
+    heals:[[4,4],[-58,-58],[58,58],[-58,40],[58,-40],[0,66],[0,-66]], peaks:[[-74,-74,26,36],[74,-64,30,44],[-68,70,24,32],[70,74,28,40],[0,-80,34,48],[-80,2,26,38],[80,12,30,42],[34,80,26,34],[-32,-36,12,17],[36,30,13,19],[-36,34,10,14]], stalls:[], flags:[[8,-8,6],[-8,8,6]],
+    colors:{ rock:0x707a80, stone:0x7d7668, crate:0x7a6a48 }
   },
   helios: {
-    name:"Helios Deck", size:34, sky:0xe58a63, fog:0xcf7a58, fogFar:125, sun:0xffc38a, sunI:1.2, amb:0.55, sunPos:[34,19,12],
-    groundKind:"sand", groundCss:"#d9ae84", cobbleCss:"#4a3f3d", roofCol:0x5a3a4a, baseCol:0x57504a, litChance:0.55,
+    name:"Souk District", size:72, sky:0xf2b183, fog:0xe8b088, fogFar:280, sun:0xffd9a3, sunI:1.3, amb:0.66, sunPos:[50,55,20],
+    groundKind:"sand", groundCss:"#d9b183", cobbleCss:"#8a6a4c", roofCol:0xa85f38, baseCol:0x77644e, litChance:0.46, domes:true, ambientCol:0xffd9a0,
     facades:[
-      { wall:"#f0d3ac", shutter:"#274b5c", trim:"#fbeed6", door:"#4a2c1c" },
-      { wall:"#e8975f", shutter:"#1f3a4d", trim:"#f7e3c8", door:"#5e3018" },
-      { wall:"#e5bd93", shutter:"#2a5a6e", trim:"#f4e8d2", door:"#40220f" }
+      { wall:"#f0d9ae", shutter:"#0f766e", trim:"#fdf3da", door:"#7a3b1e" },
+      { wall:"#e5a868", shutter:"#9c2b2e", trim:"#fbeed2", door:"#5e2415" },
+      { wall:"#e8c48d", shutter:"#1d4e89", trim:"#f7ecd4", door:"#6b3418" }
     ],
-    buildings:[
-      [-21,-21, 13,11, 14,0],[21,-21, 13,11, 17,1],[-22,3, 11,14, 11,2],[22,3, 11,14, 13,1],
-      [-20,22, 12,10, 10,1],[20,22, 12,10, 12,0],[-13,-27, 8,6, 9,2],[13,-27, 8,6, 10,0],
-      [-13,27, 8,6, 8,0],[13,27, 8,6, 9,2],[-29,-8, 7,9, 15,2],[29,-10, 7,10, 12,0]
-    ],
-    boxes:[
-      [0,-13, 15,2, 1.3,"crate"],[-9,-7, 2,7, 1.2,"crate"],[9,-7, 2,7, 1.2,"crate"],[0,0, 6,6, 1.8,"panel"],
-      [-8,8, 7,2, 1.3,"crate"],[8,8, 7,2, 1.3,"crate"],[0,15, 13,2, 1.3,"crate"],[-15,-14, 2,6, 2.4,"panel"],
-      [15,-14, 2,6, 2.4,"panel"],[-5,-20, 3,3, 1.2,"crate"],[5,20, 3,3, 1.2,"crate"],[-24,13, 4,2, 1.2,"crate"],
-      [24,13, 4,2, 1.2,"crate"]
-    ],
-    roads:[[0,0, 12,68],[0,0, 68,12],[0,21, 22,15],[0,-21, 22,15]],
-    signs:[[0,3.7, Math.PI, "MID \u2192"],[0,-3.7, 0, "MID \u2192"],[-16.4,3, Math.PI/2, "\u2190 A"],[16.4,3, -Math.PI/2, "B \u2192"],[-21,-15.3, 0, "HELIOS"],[21,-15.3, 0, "DOCK 7"]],
-    lamps:[[-6,-6],[6,6],[-6,14],[6,-14],[-14,0],[14,0],[0,-24],[0,24]],
-    trees:[], barrels:[[-7,-12],[8,14]], barriers:[[0,-6, 0],[-10,2, 1],[10,-2, 1]],
-    colors:{ panel:0x4a4460, crate:0x7a5a8a }
+    buildings:[[-58,-59,8,10,12,1],[-59,-42,9,10,13,0],[-58,-29,8,8,13,1],[-58,13,8,9,6,2],[-59,29,9,10,11,2],[-58,44,8,11,8,2],[-58,59,9,9,8,2],[-42,-59,8,8,7,1],[-42,-28,10,8,11,1],[-43,-12,9,10,8,0],[-44,29,11,9,11,2],[-44,58,9,11,6,0],[-28,-59,9,9,6,0],[-29,-42,11,8,11,0],[-28,-28,9,8,7,1],[-29,-13,10,9,7,0],[-27,12,9,10,7,1],[-12,-58,9,11,7,2],[-12,-42,9,10,12,1],[-12,-27,8,10,7,0],[-13,14,11,9,8,2],[-12,42,9,11,13,2],[-13,58,8,9,12,0],[12,-59,11,11,7,1],[13,-42,9,10,10,0],[12,-28,11,8,13,2],[14,-13,11,10,10,1],[13,27,11,8,12,2],[14,43,10,8,12,0],[12,59,10,8,13,0],[28,-59,8,10,7,0],[29,-42,11,8,12,0],[28,-12,9,8,8,2],[29,14,10,10,7,2],[29,29,9,8,7,2],[27,42,9,10,13,2],[27,57,8,10,6,0],[42,-59,9,11,11,2],[44,-43,10,9,14,2],[44,-27,9,10,12,1],[42,13,11,10,9,2],[42,28,11,11,6,0],[43,43,9,11,11,0],[42,59,10,11,8,1],[59,-58,8,11,8,1],[59,-43,8,11,6,1],[58,-29,8,11,12,1],[59,-12,10,9,8,2],[59,14,11,8,7,1],[57,29,10,8,6,2],[59,44,9,10,10,1],[58,58,10,10,6,0]], boxes:[[8,-64,2,3,1.1,spice],[-8,-56,2,3,1.1,spice],[-64,-8,3,2,1.1,spice],[-56,8,3,2,1.0,spice],[8,-48,2,3,1.1,spice],[-8,-40,2,3,1.1,spice],[-48,-8,3,2,1.1,spice],[-40,8,3,2,1.0,spice],[8,-32,2,3,1.1,spice],[-8,-24,2,3,1.1,spice],[-32,-8,3,2,1.1,spice],[-24,8,3,2,1.0,spice],[8,-16,2,3,1.1,spice],[-8,-8,2,3,1.1,spice],[-16,-8,3,2,1.1,spice],[-8,8,3,2,1.0,spice],[8,0,2,3,1.1,spice],[-8,8,2,3,1.1,spice],[0,-8,3,2,1.1,spice],[8,8,3,2,1.0,spice],[8,16,2,3,1.1,spice],[-8,24,2,3,1.1,spice],[16,-8,3,2,1.1,spice],[24,8,3,2,1.0,spice],[8,32,2,3,1.1,spice],[-8,40,2,3,1.1,spice],[32,-8,3,2,1.1,spice],[40,8,3,2,1.0,spice],[8,48,2,3,1.1,spice],[-8,56,2,3,1.1,spice],[48,-8,3,2,1.1,spice],[56,8,3,2,1.0,spice],[8,64,2,3,1.1,spice],[-8,72,2,3,1.1,spice],[64,-8,3,2,1.1,spice],[72,8,3,2,1.0,spice],[0,0,5,5,1.5,spice],[-20,-20,3,3,1.0,crate],[20,20,3,3,1.0,crate]], roads:[[0,0,10,148],[0,0,148,10],[-35,0,5,148],[35,0,5,148],[0,-35,148,5],[0,35,148,5]], signs:[[0,6,3.14159,"SOUK ->"],[0,-6,0,"SOUK ->"],[-36,3,1.5708,"<- CARPET ALLEY"],[36,3,-1.5708,"SPICE ST ->"],[-13,-7.5,0,"HAMMAM"],[13,7.5,3.14159,"TEA HOUSE"],[-43,-36.5,0,"BAZAAR"],[43,36.5,3.14159,"OLD GATE"]], lamps:[[6,-60],[-6,-50],[6,-40],[-6,-30],[6,-20],[-6,-10],[6,0],[-6,10],[6,20],[-6,30],[6,40],[-6,50],[6,60],[-6,70],[-60,-6],[-40,-6],[-20,-6],[0,-6],[20,-6],[40,-6],[60,-6]], trees:[[-20,-52],[52,20],[-52,-20],[20,52]],
+    barrels:[[-14,-14],[14,14],[-30,8],[30,-8]], barriers:[],
+    heals:[[-20,-20],[20,20],[-20,20],[20,-20],[0,54],[0,-54],[-54,0],[54,0]], peaks:[], stalls:[[6.5,-46,0],[-6.5,-39,1],[-46,6.5,1],[-39,-6.5,0],[6.5,-30,0],[-6.5,-23,1],[-30,6.5,1],[-23,-6.5,0],[6.5,-16,0],[-6.5,-9,1],[-16,6.5,1],[-9,-6.5,0],[6.5,16,0],[-6.5,23,1],[16,6.5,1],[23,-6.5,0],[6.5,30,0],[-6.5,37,1],[30,6.5,1],[37,-6.5,0],[6.5,46,0],[-6.5,53,1],[46,6.5,1],[53,-6.5,0]], flags:[[8,8,5],[-8,-8,5],[8,-35,5],[-8,35,5],[35,8,5],[-35,-8,5]],
+    colors:{ spice:0xc2482e, crate:0x9a7d4f, wall:0x8a6f52 }
   }
 };
 
@@ -1014,7 +1009,7 @@ function buildMap(key){
   curMapKey = key;
   var def = MAPS[key];
   if (mapGroup){ scene.remove(mapGroup); }
-  mapGroup = new THREE.Group(); colliders = []; wallMeshes = [];
+  mapGroup = new THREE.Group(); colliders = []; wallMeshes = []; healStations = []; flagMeshes = []; ambientPts = null;
   scene.background = new THREE.Color(def.sky);
   scene.fog = new THREE.Fog(def.fog, 22, def.fogFar);
   var shadows = QUALITY !== "low";
@@ -1075,6 +1070,53 @@ function buildMap(key){
     band.position.set(b[0], 0.85, b[1]); mapGroup.add(band);
   });
 
+  // ---- Peaks (mountain map): rock cones with snow caps ----
+  (def.peaks || []).forEach(function(pk){
+    var rock = new THREE.Mesh(new THREE.ConeGeometry(pk[2], pk[3], 7), new THREE.MeshLambertMaterial({ color: def.peakCol || 0x6e6a63 }));
+    rock.position.set(pk[0], pk[3] / 2 - 0.5, pk[1]); rock.castShadow = shadows; rock.receiveShadow = shadows;
+    mapGroup.add(rock); wallMeshes.push(rock);
+    var capH = pk[3] * 0.34, capR = pk[2] * 0.36;
+    var cap = new THREE.Mesh(new THREE.ConeGeometry(capR, capH, 7), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+    cap.position.set(pk[0], pk[3] - 0.5 - capH / 2 + 0.4, pk[1]);
+    mapGroup.add(cap);
+    if (Math.abs(pk[0]) < def.size - 12 && Math.abs(pk[1]) < def.size - 12)
+      colliders.push({ minX: pk[0] - pk[2] * 0.62, maxX: pk[0] + pk[2] * 0.62, minZ: pk[1] - pk[2] * 0.62, maxZ: pk[1] + pk[2] * 0.62, h: pk[3] });
+  });
+  // ---- Market stalls (souk): counter, poles, striped canopy, goods ----
+  var stallCols = [0xe2483d, 0xf2a03d, 0x14b8a6, 0xe86a9a, 0xfacc15, 0x38bdf8];
+  (def.stalls || []).forEach(function(st, si){
+    var grpS = new THREE.Group(); grpS.position.set(st[0], 0, st[1]); grpS.rotation.y = st[2] ? Math.PI / 2 : 0;
+    var counter = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.05, 1.6), crateMat); counter.position.y = 0.52; counter.castShadow = shadows; grpS.add(counter);
+    [[-1.3,-0.7],[1.3,-0.7],[-1.3,0.7],[1.3,0.7]].forEach(function(pp){
+      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.5, 6), new THREE.MeshLambertMaterial({ color: 0x5a4632 })); pole.position.set(pp[0], 1.25, pp[1]); grpS.add(pole);
+    });
+    var canopy = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.09, 2.2), new THREE.MeshLambertMaterial({ color: stallCols[si % stallCols.length] }));
+    canopy.position.y = 2.5; canopy.rotation.z = 0.1; canopy.castShadow = shadows; grpS.add(canopy);
+    for (var gi = 0; gi < 3; gi++){
+      var goods = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.5), new THREE.MeshLambertMaterial({ color: stallCols[(si + gi + 2) % stallCols.length] }));
+      goods.position.set(-0.8 + gi * 0.8, 1.22, 0); grpS.add(goods);
+    }
+    mapGroup.add(grpS);
+    colliders.push({ minX: st[0] - (st[2] ? 0.9 : 1.5), maxX: st[0] + (st[2] ? 0.9 : 1.5), minZ: st[1] - (st[2] ? 1.5 : 0.9), maxZ: st[1] + (st[2] ? 1.5 : 0.9), h: 1.05 });
+  });
+  // ---- Healing stations: glowing pads with a beacon, cross and label ----
+  (def.heals || []).forEach(function(hp2){
+    var grpH = new THREE.Group(); grpH.position.set(hp2[0], 0, hp2[1]);
+    var pad = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.9, 0.18, 20), new THREE.MeshLambertMaterial({ color: 0x0d3d24 }));
+    pad.position.y = 0.09; pad.receiveShadow = shadows; grpH.add(pad);
+    var ringMat = new THREE.MeshBasicMaterial({ color: 0x37ff9a });
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.07, 8, 28), ringMat);
+    ring.rotation.x = Math.PI / 2; ring.position.y = 0.2; grpH.add(ring);
+    var beamMat = new THREE.MeshBasicMaterial({ color: 0x37ff9a, transparent: true, opacity: 0.13, depthWrite: false });
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.3, 7, 14, 1, true), beamMat);
+    beam.position.y = 3.5; grpH.add(beam);
+    var crossMat = new THREE.MeshBasicMaterial({ color: 0xbaffd9 });
+    var cv1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.05, 0.28), crossMat); cv1.position.y = 2.6; grpH.add(cv1);
+    var ch1 = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.28, 0.28), crossMat); ch1.position.y = 2.6; grpH.add(ch1);
+    var spr = makeHealSprite(); spr.position.y = 4.1; grpH.add(spr);
+    mapGroup.add(grpH);
+    healStations.push({ x: hp2[0], z: hp2[1], charge: 100, ring: ring, ringMat: ringMat, beamMat: beamMat, grp: grpH, phase: Math.random() * 6 });
+  });
   var roofMat = new THREE.MeshLambertMaterial({ color: def.roofCol });
   def.buildings.forEach(function(b, idx){
     var bx = b[0], bz = b[1], w = b[2], dep = b[3], h = b[4], f = def.facades[b[5] % def.facades.length];
@@ -1089,6 +1131,18 @@ function buildMap(key){
     var parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.45, dep + 0.6), roofMat);
     parapet.position.set(bx, h + 0.22, bz); parapet.castShadow = shadows;
     mapGroup.add(parapet);
+    if (def.domes && idx % 2 === 0){
+      var dome = new THREE.Mesh(new THREE.SphereGeometry(Math.min(w, dep) * 0.32, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: idx % 4 === 0 ? 0x14b8a6 : 0xd9a441 }));
+      dome.position.set(bx, h + 0.4, bz); dome.castShadow = shadows; mapGroup.add(dome);
+      var spire = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.5, 8), new THREE.MeshLambertMaterial({ color: 0xd9a441 }));
+      spire.position.set(bx, h + 0.4 + Math.min(w, dep) * 0.32 + 0.6, bz); mapGroup.add(spire);
+    }
+    if (def.domes && idx % 5 === 2){
+      var minaret = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, h + 7, 10), faceMat);
+      minaret.position.set(bx + w / 2 + 1.1, (h + 7) / 2, bz); minaret.castShadow = shadows; mapGroup.add(minaret);
+      var mtop = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.2, 10), new THREE.MeshLambertMaterial({ color: 0x14b8a6 }));
+      mtop.position.set(bx + w / 2 + 1.1, h + 7 + 1.1, bz); mapGroup.add(mtop);
+    }
     // real front door with frame + step (on the +z face, matching the painted door)
     var frame = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.5, 0.08), new THREE.MeshLambertMaterial({ color: 0xf4e8d2 }));
     frame.position.set(bx, 1.25, bz + dep / 2 + 0.03); mapGroup.add(frame);
@@ -1156,6 +1210,29 @@ function buildMap(key){
     colliders.push({ minX: tp[0] - 0.3, maxX: tp[0] + 0.3, minZ: tp[1] - 0.3, maxZ: tp[1] + 0.3, h: 2 });
   });
 
+  // ---- Flags & banners (lively colour that waves in the wind) ----
+  var flagCols = [0xe2483d, 0xf2a03d, 0x14b8a6, 0xe86a9a, 0xfacc15, 0x38bdf8, 0xb8e62e];
+  (def.flags || []).forEach(function(fl, fi){
+    var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, fl[2], 8), new THREE.MeshLambertMaterial({ color: 0x3a3f45 }));
+    pole.position.set(fl[0], fl[2] / 2, fl[1]); pole.castShadow = shadows; mapGroup.add(pole);
+    colliders.push({ minX: fl[0] - 0.15, maxX: fl[0] + 0.15, minZ: fl[1] - 0.15, maxZ: fl[1] + 0.15, h: fl[2] });
+    var flag = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.0), new THREE.MeshLambertMaterial({ color: flagCols[fi % flagCols.length], side: THREE.DoubleSide }));
+    flag.position.set(fl[0] + 0.88, fl[2] - 0.6, fl[1]);
+    mapGroup.add(flag);
+    flagMeshes.push({ mesh: flag, phase: fi * 1.3, x: fl[0], z: fl[1] });
+  });
+  // ---- Ambient particles: drifting dust / snow / embers so the air feels alive ----
+  (function(){
+    var N = QUALITY === "low" ? 90 : 170;
+    var pos = new Float32Array(N * 3);
+    for (var ai = 0; ai < N; ai++){
+      pos[ai * 3] = rand(-def.size, def.size); pos[ai * 3 + 1] = rand(0.4, 11); pos[ai * 3 + 2] = rand(-def.size, def.size);
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    ambientPts = new THREE.Points(geo, new THREE.PointsMaterial({ color: def.ambientCol || 0xffffff, size: 0.32, transparent: true, opacity: 0.65, depthWrite: false }));
+    mapGroup.add(ambientPts);
+  })();
   // distant skyline silhouettes for depth beyond the walls
   var skyRnd = texRand(99);
   var skyTexA = facadeTex({ wall:"#8a6a58", shutter:"#3a4a4a", trim:"#cbb59a", door:"#4a3226" }, 4, 5, 0.5, 777, false);
@@ -1178,6 +1255,7 @@ function buildMap(key){
   addBox(-s - 1, 0, 1.6, s * 2 + 4, 1.15, def.baseCol);
   addBox(s + 1, 0, 1.6, s * 2 + 4, 1.15, def.baseCol);
   scene.add(mapGroup);
+  buildNavGrid();
 }
 
 /* ---------------- View-model gun ---------------- */
@@ -1380,18 +1458,18 @@ function openSignin(){
 /* ---------------- Game state ---------------- */
 var G = {
   playing:false, paused:false, mode:"team", diff:"normal",
-  state:"lobby",            // freeze | live | roundEnd | matchEnd
+  state:"lobby", botCount:7,  // freeze | live | roundEnd | matchEnd
   round:1, scoreBlue:0, scoreRed:0, roundTimer:90, stateT:0,
   bots:[], feed:[], intelBlue:null, intelRed:null
 };
 var DIFFS = {
-  easy:   { react:430, acc:0.42, head:0.06, dmg:10, speed:3.6, hp:90,  burst:3 },
-  normal: { react:250, acc:0.56, head:0.10, dmg:14, speed:4.2, hp:110, burst:4 },
-  hard:   { react:150, acc:0.69, head:0.16, dmg:19, speed:4.9, hp:130, burst:5 }
+  easy:   { react:300, acc:0.52, head:0.10, dmg:12, speed:4.1, hp:100, burst:4 },
+  normal: { react:165, acc:0.67, head:0.16, dmg:17, speed:4.9, hp:125, burst:5 },
+  hard:   { react:95,  acc:0.81, head:0.25, dmg:23, speed:5.7, hp:150, burst:6 }
 };
-var BOT_NAMES_RED  = ["Juno","Koda","Rook","Sable","Talon"];
-var BOT_NAMES_BLUE = ["Atlas","Bree","Cinder"];
-var FFA_NAMES = ["Juno","Koda","Rook","Sable","Talon","Mira","Fenn"];
+var BOT_NAMES_RED  = ["Juno","Koda","Rook","Sable","Talon","Vex","Onyx"];
+var BOT_NAMES_BLUE = ["Atlas","Bree","Cinder","Echo","Ivy"];
+var FFA_NAMES = ["Juno","Koda","Rook","Sable","Talon","Mira","Fenn","Vex","Onyx","Zara"];
 
 var player = {
   name:"Ishaan Dokania", team:"blue",
@@ -1661,7 +1739,7 @@ function playerShoot(){
   for (var pi = 0; pi < pellets; pi++){
     var dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
     dir.x += rand(-spread, spread); dir.y += rand(-spread, spread); dir.z += rand(-spread, spread); dir.normalize();
-    raycaster.set(camera.position, dir); raycaster.far = 160;
+    raycaster.set(camera.position, dir); raycaster.far = 320;
     var targets = [];
     G.bots.forEach(function(b){ if (b.alive){ targets.push(b.bodyMesh, b.headMesh); } });
     var hits = raycaster.intersectObjects(targets.concat(wallMeshes), false);
@@ -1674,7 +1752,7 @@ function playerShoot(){
         damageBot(bot, Math.round(w.dmg * (isHead ? w.headMult : 1)), isHead, player);
       }
     } else {
-      spawnTracer(from, camera.position.clone().add(dir.multiplyScalar(90)), w.tracer);
+      spawnTracer(from, camera.position.clone().add(dir.multiplyScalar(170)), w.tracer);
     }
   }
   muzzleFlash();
@@ -1875,7 +1953,7 @@ function endRound(winner){
 function startRound(){
   G.round++;
   resetPositions();
-  G.state = "freeze"; G.stateT = 3; G.roundTimer = 90;
+  G.state = "freeze"; G.stateT = 3; G.roundTimer = 150;
   banner("ROUND " + G.round, G.mode === "team" ? "Eliminate the enemy team · Dash is ready" : "", 2900);
   updateHUD();
 }
@@ -1891,6 +1969,7 @@ function resetPositions(){
 function endMatch(playerWon, winnerName){
   if (G.state === "matchEnd") return;
   G.state = "matchEnd"; G.playing = false;
+  document.body.classList.remove("game-on");
   document.exitPointerLock && document.exitPointerLock();
   $("hud").classList.add("hidden"); $("touch-ui").classList.add("hidden");
   $("lobby").classList.remove("hidden");
@@ -1925,6 +2004,7 @@ function endMatch(playerWon, winnerName){
 }
 function startMatch(){
   audioInit();
+  document.body.classList.add("game-on");
   player.name = ($("callsign").value || "").trim() || choice(["Rogue","Blaze","Comet","Nova-1","Zephyr"]);
   $("callsign").value = player.name;
   player.kills = 0; player.deaths = 0; player.shots = 0; player.hits = 0; player.hs = 0; player.bestStreak = 0; player.streak = 0;
@@ -1940,11 +2020,12 @@ function startMatch(){
   if (IS_TOUCH) $("touch-ui").classList.remove("hidden");
   $("killfeed").innerHTML = "";
   if (G.mode === "team"){ startRound(); }
-  else { G.state = "live"; G.round = 1; G.roundTimer = 300; resetPositions(); banner("MAYHEM FFA", "First to 20 eliminations", 2600); }
+  else { G.state = "live"; G.round = 1; G.roundTimer = 420; resetPositions(); banner("MAYHEM FFA", "First to 20 eliminations", 2600); }
   lockPointer();
   toast("Match started — good luck, " + player.name + "!");
 }
 function quitToLobby(){
+  document.body.classList.remove("game-on");
   G.playing = false; G.state = "lobby"; G.paused = false;
   document.exitPointerLock && document.exitPointerLock();
   $("hud").classList.add("hidden"); $("touch-ui").classList.add("hidden");
@@ -2045,6 +2126,8 @@ document.addEventListener("mouseup", function(e){
 });
 document.addEventListener("contextmenu", function(e){ if (G.playing) e.preventDefault(); });
 document.addEventListener("keydown", function(e){
+  var _tag = (e.target && e.target.tagName) || "";
+  if ((e.code === "Space" || e.code.indexOf("Arrow") === 0) && _tag !== "INPUT" && _tag !== "TEXTAREA" && _tag !== "SELECT") e.preventDefault();
   if (e.code === "Tab"){ e.preventDefault(); if (G.playing) showScoreboard(true); return; }
   keys[e.code] = true;
   if (!G.playing) return;
@@ -2258,8 +2341,8 @@ function animate(){
     // lobby idle orbit
     var t = now * 0.00006;
     var r = MAPS[curMapKey].size * 0.85;
-    camera.position.set(Math.sin(t) * r, 13, Math.cos(t) * r);
-    camera.lookAt(0, 1, 0);
+    camera.position.set(Math.sin(t) * r, 36, Math.cos(t) * r);
+    camera.lookAt(0, 2, 0);
     if (gunGroup) gunGroup.visible = false;
   } else if (!G.paused){
     if (gunGroup) gunGroup.visible = player.alive;
@@ -2309,7 +2392,7 @@ function animate(){
     }
     // movement
     if (player.alive && G.state !== "freeze"){
-      var speed = keys["ShiftLeft"] || keys["ShiftRight"] ? 8.4 : 5.4;
+      var speed = keys["ShiftLeft"] || keys["ShiftRight"] ? 9.8 : 6.4;
       if (mouseDownR) speed *= 0.55;
       var fwd = (keys["KeyW"] ? 1 : 0) - (keys["KeyS"] ? 1 : 0) - stickVec.y;
       var str = (keys["KeyD"] ? 1 : 0) - (keys["KeyA"] ? 1 : 0) + stickVec.x;
@@ -2331,8 +2414,8 @@ function animate(){
         player.dashT -= dt;
         player.vel.x = player.dashDirX * 23; player.vel.z = player.dashDirZ * 23;
       }
-      if ((keys["Space"]) && player.pos.y <= 1.71) player.vel.y = 5.4;
-      player.vel.y -= 14 * dt;
+      if ((keys["Space"]) && player.pos.y <= 1.71) player.vel.y = 6.6;
+      player.vel.y -= 17 * dt;
       player.pos.x += player.vel.x * dt; collide(player.pos, 0.45);
       player.pos.z += player.vel.z * dt; collide(player.pos, 0.45);
       player.pos.y += player.vel.y * dt;
@@ -2348,7 +2431,7 @@ function animate(){
     else if (G.state === "freeze") G.bots.forEach(function(b){ b.mesh.rotation.y = b.team === "blue" ? Math.PI : 0; });
     // camera
     var adsNow = mouseDownR && (player.weapon === 2 || player.weapon === 5);
-    var targetFov = adsNow ? 32 : SET.fov;
+    var targetFov = adsNow ? 32 : SET.fov + ((keys["ShiftLeft"] || keys["ShiftRight"]) && keys["KeyW"] ? 5 : 0) + (player.dashT > 0 ? 9 : 0);
     if (Math.abs(camera.fov - targetFov) > 0.4){ camera.fov += (targetFov - camera.fov) * 0.35; camera.updateProjectionMatrix(); }
     $("scope").style.opacity = adsNow ? 1 : 0;
     gunKick *= Math.pow(0.0001, dt); if (gunKick < 0.0005) gunKick = 0;
@@ -2459,6 +2542,425 @@ $("btn-download").addEventListener("click", function(){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
   toast("Downloading novabreach.html — that one file is the whole game.");
 });
+
+
+/* ================= ULTIMATE UPGRADE: nav, heal, hosting, living world ================= */
+var healStations = [], flagMeshes = [], ambientPts = null;
+var NAV = null;
+
+function makeHealSprite(){
+  var cv = document.createElement("canvas"); cv.width = 256; cv.height = 64;
+  var cx = cv.getContext("2d");
+  cx.font = "800 40px Rajdhani, sans-serif"; cx.textAlign = "center";
+  cx.shadowColor = "rgba(0,0,0,.85)"; cx.shadowBlur = 7;
+  cx.fillStyle = "#37ff9a"; cx.fillText("+ HEAL +", 128, 45);
+  var tex = new THREE.CanvasTexture(cv);
+  var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  spr.scale.set(3.4, 0.85, 1);
+  return spr;
+}
+function dist2d(ax, az, bx, bz){ var dx = ax - bx, dz = az - bz; return Math.hypot(dx, dz); }
+function nearestHeal(x, z, minCharge){
+  var best = null, bd = 1e9;
+  healStations.forEach(function(h){
+    if (h.charge < (minCharge || 0)) return;
+    var dd = dist2d(x, z, h.x, h.z);
+    if (dd < bd){ bd = dd; best = h; }
+  });
+  return best;
+}
+
+/* ---- BFS navigation grid over the colliders (bots path around buildings) ---- */
+function buildNavGrid(){
+  var size = MAPS[curMapKey].size, cell = 5;
+  var N = Math.ceil(size * 2 / cell);
+  var grid = new Uint8Array(N * N);
+  for (var gz = 0; gz < N; gz++) for (var gx = 0; gx < N; gx++){
+    var wx = -size + (gx + 0.5) * cell, wz = -size + (gz + 0.5) * cell, blocked = 0;
+    for (var i = 0; i < colliders.length; i++){
+      var c = colliders[i];
+      if (c.h < 0.55) continue;
+      if (wx > c.minX - 1.1 && wx < c.maxX + 1.1 && wz > c.minZ - 1.1 && wz < c.maxZ + 1.1){ blocked = 1; break; }
+    }
+    grid[gz * N + gx] = blocked;
+  }
+  NAV = { size: size, cell: cell, N: N, grid: grid };
+}
+function navCell(x, z){
+  var gx = Math.floor((x + NAV.size) / NAV.cell), gz = Math.floor((z + NAV.size) / NAV.cell);
+  return [clamp(gx, 0, NAV.N - 1), clamp(gz, 0, NAV.N - 1)];
+}
+function findPath(sx, sz, tx, tz){
+  if (!NAV) return null;
+  var N = NAV.N, total = N * N;
+  var s = navCell(sx, sz), g = navCell(tx, tz);
+  var si = s[1] * N + s[0], gi = g[1] * N + g[0];
+  if (si === gi) return [{ x: tx, z: tz }];
+  var prev = new Int32Array(total).fill(-2);
+  var q = new Int32Array(total), qh = 0, qt = 0;
+  q[qt++] = si; prev[si] = -1;
+  var dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  while (qh < qt){
+    var cur = q[qh++]; if (cur === gi) break;
+    var cx = cur % N, cz = (cur / N) | 0;
+    for (var di = 0; di < 8; di++){
+      var nx = cx + dirs[di][0], nz = cz + dirs[di][1];
+      if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+      var ni = nz * N + nx;
+      if (prev[ni] !== -2) continue;
+      if (NAV.grid[ni]) continue;
+      if (di >= 4 && (NAV.grid[cz * N + nx] || NAV.grid[nz * N + cx])) continue;
+      prev[ni] = cur; q[qt++] = ni;
+      if (ni === gi){ qh = qt; break; }
+    }
+  }
+  if (prev[gi] === -2) return null;
+  var cells = [], c2 = gi, guard = 0;
+  while (c2 !== -1 && c2 !== undefined && guard++ < total + 2){ cells.push(c2); c2 = prev[c2]; }
+  cells.reverse();
+  var pts = [];
+  for (var i = 1; i < cells.length; i++){
+    var ccx = cells[i] % N, ccz = (cells[i] / N) | 0;
+    pts.push({ x: -NAV.size + (ccx + 0.5) * NAV.cell, z: -NAV.size + (ccz + 0.5) * NAV.cell });
+  }
+  if (pts.length) pts[pts.length - 1] = { x: tx, z: tz };
+  var out = [], ax = sx, az = sz;
+  for (var j = 0; j < pts.length; j++){
+    var last = j === pts.length - 1;
+    if (last || !losBlocked(ax, az, pts[j].x, pts[j].z)){ out.push(pts[j]); ax = pts[j].x; az = pts[j].z; }
+  }
+  return out.length ? out : pts;
+}
+
+/* ---- placeBot / spawnMatchBots: squad sizes from the host panel ---- */
+function placeBot(bot, idx){
+  var pts = spawnPoints(bot.team);
+  var p = pts[idx % pts.length];
+  bot.pos.set(p.x + rand(-1.5, 1.5), 0, p.z + rand(-1.5, 1.5));
+  collide(bot.pos, 0.5);
+  bot.hp = bot.maxHp; bot.alive = true; bot.mesh.visible = true;
+  bot.target = null; bot.wander = null; bot.streak = 0; bot.burstLeft = 0; bot.reactT = 0; bot.hadSeen = false; bot.wp = null; bot.threatPos = null;
+  bot.path = null; bot.pathI = 0; bot.repathT = rand(0, 0.4); bot.px = bot.pos.x; bot.pz = bot.pos.z;
+  updateBotBar(bot);
+}
+function spawnMatchBots(){
+  clearBots();
+  var total = G.botCount || 7;
+  if (G.mode === "team"){
+    var nb = total >= 10 ? 4 : total >= 7 ? 3 : 2, nr = total - nb;
+    BOT_NAMES_BLUE.slice(0, nb).forEach(function(n, i){ var b = makeBot(n, "blue"); G.bots.push(b); placeBot(b, i + 1); });
+    BOT_NAMES_RED.slice(0, nr).forEach(function(n, i){ var b = makeBot(n, "red"); G.bots.push(b); placeBot(b, i); });
+  } else {
+    FFA_NAMES.slice(0, total).forEach(function(n, i){ var b = makeBot(n, "ffa" + i, true); b.team = "ffa" + i; G.bots.push(b); placeBot(b, i + 1); });
+  }
+}
+
+/* ---- Bot AI v3: BFS pathfinding, roles, flanks, focus fire, retreat-to-heal, dodge dashes ---- */
+function updateBot(bot, dt){
+  if (!bot.alive){
+    if (G.mode === "ffa"){ bot.respawnT -= dt; if (bot.respawnT <= 0){ var idx0 = G.bots.indexOf(bot); placeBot(bot, idx0 + Math.floor(rand(0, 3))); } }
+    return;
+  }
+  var d = DIFFS[G.diff], now = performance.now(), skill = bot.skill || 1;
+  if (bot._v3 === undefined){
+    bot._v3 = 1; bot.path = null; bot.pathI = 0; bot.repathT = rand(0, 0.5);
+    bot.velEst = { x: 0, z: 0 }; bot.px = bot.pos.x; bot.pz = bot.pos.z;
+    bot.flankSide = (bot.name.charCodeAt(0) % 2) ? 1 : -1;
+  }
+  if (dt > 0.001){
+    bot.velEst.x = (bot.pos.x - bot.px) / dt; bot.velEst.z = (bot.pos.z - bot.pz) / dt;
+    bot.px = bot.pos.x; bot.pz = bot.pos.z;
+  }
+  if (bot.hp < bot.maxHp && now - (bot.lastHurt || 0) > 5000){ bot.hp = Math.min(bot.maxHp, bot.hp + 16 * dt); updateBotBar(bot); }
+  var enemies = botEnemies(bot);
+  var seen = null, seenDist = 1e9, bestScore = -1e9;
+  var intel = G.mode === "team" ? (bot.team === "blue" ? G.intelBlue : G.intelRed) : null;
+  enemies.forEach(function(e){
+    var dist = bot.pos.distanceTo(e.pos);
+    if (dist >= 96) return;
+    if (losBlocked(bot.pos.x, bot.pos.z, e.pos.x, e.pos.z)) return;
+    var hp = e.isPlayer ? player.hp : (e.ref.hp || 100);
+    var score = 70 - dist + (100 - hp) * 0.3 + (e.isPlayer ? 7 : 0) + (intel && intel.ref === e.ref ? 14 : 0);
+    if (score > bestScore){ bestScore = score; seen = e; seenDist = dist; }
+  });
+  var canSee = !!seen;
+  if (canSee){
+    if (!bot.hadSeen) bot.reactT = d.react * (0.65 + Math.random() * 0.55) / skill;
+    bot.hadSeen = true; bot.seenPos = seen.pos.clone(); bot.lastSeen = 0;
+    if (G.mode === "team"){ if (bot.team === "blue") G.intelBlue = { pos: seen.pos.clone(), t: now, ref: seen.ref }; else G.intelRed = { pos: seen.pos.clone(), t: now, ref: seen.ref }; }
+  } else {
+    bot.hadSeen = false;
+    if (intel && now - intel.t < 3500 && intel.ref !== bot){ bot.seenPos = intel.pos.clone(); if (bot.lastSeen > 1.1) bot.lastSeen = 1.1; }
+  }
+  bot.lastSeen += dt;
+  if (bot.reactT > 0) bot.reactT -= dt * 1000;
+  var threat = (bot.threatPos && now - (bot.lastHurt || 0) < 1200) ? bot.threatPos : null;
+  var lowHp = bot.hp < bot.maxHp * 0.38;
+  var hurt = bot.hp < bot.maxHp * 0.6;
+  var healSt = hurt ? nearestHeal(bot.pos.x, bot.pos.z, lowHp ? 0 : 30) : null;
+  var onHealPad = healSt && dist2d(bot.pos.x, bot.pos.z, healSt.x, healSt.z) < 2.4 && bot.hp < bot.maxHp - 2;
+  var goal = null, wantDist = 0, combat = false, usePath = false;
+  if (((lowHp && (canSee || threat)) || (hurt && !canSee && healSt) || onHealPad) && healSt){
+    goal = { x: healSt.x, z: healSt.z }; wantDist = 0.5; usePath = true;
+  }
+  if (!goal && canSee && seen){
+    combat = true; goal = seen.pos; wantDist = lowHp ? 21 : (bot.prefRange || 11);
+    if ((seen.isPlayer ? player.hp : (seen.ref.hp || 100)) < 35) wantDist = Math.max(4, wantDist - 6);
+    if (bot.role === "Flanker" && seenDist > 20){
+      var fx = seen.pos.x - bot.pos.x, fz = seen.pos.z - bot.pos.z, fl = Math.hypot(fx, fz) || 1;
+      goal = { x: seen.pos.x + (-fz / fl) * bot.flankSide * 17, z: seen.pos.z + (fx / fl) * bot.flankSide * 17 };
+      wantDist = 2; usePath = true;
+    }
+    if (bot.role === "Anchor" && healSt && seenDist > 30){ goal = { x: healSt.x, z: healSt.z }; wantDist = 13; usePath = true; }
+  } else if (!goal && threat){ goal = threat; wantDist = 11; combat = true; usePath = true; }
+  else if (!goal && bot.seenPos && bot.lastSeen < 3.5){ goal = bot.seenPos; wantDist = 2.5; usePath = true; }
+  else if (!goal){
+    if (!bot.wp || dist2d(bot.pos.x, bot.pos.z, bot.wp.x, bot.wp.z) < 3.5){
+      var s2 = MAPS[curMapKey].size - 6;
+      var spots = [[0,0],[0,-s2*0.55],[0,s2*0.55],[-s2*0.55,0],[s2*0.55,0],[-s2*0.6,-s2*0.6],[s2*0.6,s2*0.6],[-s2*0.6,s2*0.6],[s2*0.6,-s2*0.6],[-s2*0.3,-s2*0.3],[s2*0.3,s2*0.3],[0,-s2],[0,s2]];
+      healStations.forEach(function(h){ spots.push([h.x, h.z]); });
+      var cand = spots[Math.floor(Math.random() * spots.length)];
+      bot.wp = { x: clamp(cand[0] + rand(-4, 4), -s2, s2), z: clamp(cand[1] + rand(-4, 4), -s2, s2) };
+    }
+    goal = bot.wp; wantDist = 0; usePath = true;
+  }
+  var moveGoal = goal, distGoal = dist2d(bot.pos.x, bot.pos.z, goal.x, goal.z);
+  var direct = goal && !losBlocked(bot.pos.x, bot.pos.z, goal.x, goal.z);
+  bot.repathT -= dt;
+  if (usePath && goal && (!direct || distGoal > 26)){
+    if (!bot.path || bot.repathT <= 0 || bot.pathI >= bot.path.length){
+      bot.path = findPath(bot.pos.x, bot.pos.z, goal.x, goal.z); bot.pathI = 0; bot.repathT = 1.05 + Math.random() * 0.5;
+    }
+    if (bot.path && bot.path.length){
+      var wp = bot.path[Math.min(bot.pathI, bot.path.length - 1)];
+      if (dist2d(bot.pos.x, bot.pos.z, wp.x, wp.z) < 2.8 && bot.pathI < bot.path.length - 1) bot.pathI++;
+      moveGoal = wp;
+    }
+  } else bot.path = null;
+  var dx = moveGoal.x - bot.pos.x, dz = moveGoal.z - bot.pos.z;
+  var len = Math.hypot(dx, dz) || 1;
+  var speed = d.speed * skill * (combat ? 0.96 : 1.08);
+  if (bot.role === "Rusher") speed *= 1.12;
+  if (lowHp && healSt) speed *= 1.1;
+  if (bot.dodgeT > 0){ speed *= 1.55; bot.dodgeT -= dt; }
+  bot.strafeT -= dt;
+  if (bot.strafeT <= 0){ bot.strafeT = rand(0.3, 0.8); bot.strafeDir = Math.random() < 0.5 ? -1 : 1; }
+  var mx = 0, mz = 0;
+  if (len > wantDist + 0.4 && distGoal > wantDist - 1){ mx = dx / len; mz = dz / len; }
+  else if (combat && distGoal < wantDist - 3){ mx = -dx / len; mz = -dz / len; }
+  if (combat){
+    var strafeAmt = bot.dodgeT > 0 ? 1.25 : 0.85;
+    var gx2 = goal.x - bot.pos.x, gz2 = goal.z - bot.pos.z, gl = Math.hypot(gx2, gz2) || 1;
+    mx += (-gz2 / gl) * bot.strafeDir * strafeAmt; mz += (gx2 / gl) * bot.strafeDir * strafeAmt;
+    var ml2 = Math.hypot(mx, mz) || 1; mx /= ml2; mz /= ml2;
+  }
+  G.bots.forEach(function(o){
+    if (o === bot || !o.alive) return;
+    var sx = bot.pos.x - o.pos.x, sz = bot.pos.z - o.pos.z, sd = Math.hypot(sx, sz);
+    if (sd > 0.01 && sd < 1.5){ mx += sx / sd * 0.7; mz += sz / sd * 0.7; }
+  });
+  var mlen = Math.hypot(mx, mz);
+  if (mlen > 1){ mx /= mlen; mz /= mlen; }
+  bot.stuckT = (bot.stuckT || 0) + dt;
+  if (bot.stuckT > 0.8){
+    var moved = Math.hypot(bot.pos.x - (bot.stuckX || 0), bot.pos.z - (bot.stuckZ || 0));
+    if (moved < 0.35 && (mx || mz)){ bot.sidestepT = 0.55; bot.path = null; bot.repathT = 0; bot.strafeDir = Math.random() < 0.5 ? -1 : 1; }
+    bot.stuckX = bot.pos.x; bot.stuckZ = bot.pos.z; bot.stuckT = 0;
+  }
+  if (bot.sidestepT > 0){ bot.sidestepT -= dt; mx = (-dz / len) * bot.strafeDir; mz = (dx / len) * bot.strafeDir; }
+  bot.pos.x += mx * speed * dt; bot.pos.z += mz * speed * dt;
+  collide(bot.pos, 0.5);
+  var face = (combat && seen) ? seen.pos : (threat || moveGoal);
+  bot.mesh.rotation.y = Math.atan2(face.x - bot.pos.x, face.z - bot.pos.z) + Math.PI;
+  bot.mesh.position.y = bot.dodgeT > 0 ? Math.abs(Math.sin(now * 0.02)) * 0.22 : Math.abs(Math.sin(now * 0.011 + bot.pos.x)) * ((mx || mz) ? 0.05 : 0);
+  bot.fireCd -= dt * 1000;
+  if (canSee && seen && bot.reactT <= 0 && bot.fireCd <= 0 && (bot.burstLeft || 0) <= 0){
+    bot.burstLeft = d.burst + (Math.random() < 0.35 ? 1 : 0);
+    bot.fireCd = 60;
+  }
+  if ((bot.burstLeft || 0) > 0){
+    if (!canSee || !seen){ bot.burstLeft = 0; }
+    else if (bot.fireCd <= 0){
+      bot.burstLeft--; bot.shots++;
+      var from = bot.pos.clone(); from.y = 1.35;
+      var to = seen.pos.clone(); to.y = seen.isPlayer ? 1.5 : 1.15;
+      var tvx = 0, tvz = 0;
+      if (seen.isPlayer && player.vel){ tvx = player.vel.x; tvz = player.vel.z; }
+      else if (seen.ref && seen.ref.velEst){ tvx = seen.ref.velEst.x; tvz = seen.ref.velEst.z; }
+      var lead = seenDist * 0.016;
+      to.x += tvx * lead; to.z += tvz * lead;
+      spawnTracer(from, to, bot.team === "blue" ? 0x6fc2ff : (G.mode === "team" ? 0xff7a5c : 0xffc46b));
+      noiseBurst(0.06, 0.09, 2200);
+      var targetSpeed = Math.hypot(tvx, tvz);
+      var hitChance = clamp(d.acc + (skill - 1) * 0.3 - seenDist * 0.0042 - targetSpeed * 0.013 + (bot.role === "Sharpshooter" ? 0.05 : 0) - (seen.isPlayer && player.dashT > 0 ? 0.26 : 0) - (seen.isPlayer && player.pos.y > 1.75 ? 0.09 : 0), 0.07, 0.93);
+      if (Math.random() < hitChance){
+        var isHead = Math.random() < d.head * (bot.role === "Sharpshooter" ? 1.35 : 1);
+        var dmg = d.dmg * (isHead ? 1.9 : 1) * clamp(1.15 - seenDist * 0.005, 0.72, 1.15);
+        if (seen.isPlayer){ bot.hits++; if (isHead) bot.hs++; damagePlayer(Math.round(dmg), bot); }
+        else damageBot(seen.ref, Math.round(dmg + rand(-3, 4)), isHead, bot);
+      }
+      bot.fireCd = bot.burstLeft > 0 ? 78 : (d.react * (0.5 + Math.random() * 0.45) / skill);
+    }
+  }
+}
+
+/* ---- Minimap v2: healing stations included ---- */
+function drawMinimap(){
+  if (!mmCtx) mmCtx = $("minimap").getContext("2d");
+  var c = mmCtx, S = 148, world = MAPS[curMapKey].size;
+  c.clearRect(0, 0, S, S);
+  c.fillStyle = "rgba(10,14,18,.85)"; c.fillRect(0, 0, S, S);
+  function px(x){ return (x + world) / (world * 2) * S; }
+  c.fillStyle = "rgba(255,255,255,.26)";
+  colliders.forEach(function(w){
+    if (w.h > 14) return;
+    c.fillRect(px(w.minX), px(w.minZ), Math.max(2, (w.maxX - w.minX) / (world * 2) * S), Math.max(2, (w.maxZ - w.minZ) / (world * 2) * S));
+  });
+  function dot(x, z, color, r){ c.fillStyle = color; c.beginPath(); c.arc(px(x), px(z), r || 3, 0, 7); c.fill(); }
+  healStations.forEach(function(h){ dot(h.x, h.z, h.charge > 25 ? "#37ff9a" : "#5a6b62", 3.4); });
+  G.bots.forEach(function(b){
+    if (!b.alive) return;
+    if (G.mode === "team") dot(b.pos.x, b.pos.z, b.team === "blue" ? "#5db2ff" : "#ff6a5c");
+    else dot(b.pos.x, b.pos.z, "#ffb84d");
+  });
+  if (player.alive){
+    c.save(); c.translate(px(player.pos.x), px(player.pos.z)); c.rotate(-player.yaw);
+    c.fillStyle = "#ffc233"; c.beginPath(); c.moveTo(0, -6); c.lineTo(4.4, 5); c.lineTo(-4.4, 5); c.closePath(); c.fill(); c.restore();
+  }
+}
+
+/* ---- Healing stations tick (player + bots share the charge) ---- */
+var healMsgT = 0;
+function tickHeals(dt, now){
+  healStations.forEach(function(h){ h.used = false; });
+  function useHeal(ent, isP){
+    var h = nearestHeal(ent.pos.x, ent.pos.z, 1);
+    if (!h || dist2d(ent.pos.x, ent.pos.z, h.x, h.z) > 2.6) return false;
+    var maxHp = isP ? 100 : ent.maxHp;
+    if (ent.hp >= maxHp || h.charge <= 0) return false;
+    var amt = (isP ? 38 : 32) * dt;
+    ent.hp = Math.min(maxHp, ent.hp + amt);
+    h.charge = Math.max(0, h.charge - amt * 0.8); h.used = true;
+    return true;
+  }
+  if (player.alive && G.state === "live"){
+    var healing = useHeal(player, true);
+    var hf = $("heal-flash");
+    if (hf) hf.style.opacity = healing ? 0.85 : 0;
+    if (healing){
+      if (Math.ceil(player.hp) !== player._lastHpShown){ player._lastHpShown = Math.ceil(player.hp); updateHUD(); }
+      if (now - healMsgT > 2600){ healMsgT = now; announce("+ HEALING"); }
+    }
+  }
+  G.bots.forEach(function(b){ if (b.alive && useHeal(b, false)) updateBotBar(b); });
+  healStations.forEach(function(h){
+    if (!h.used) h.charge = Math.min(100, h.charge + 8 * dt);
+    var s = 1 + Math.sin(now * 0.004 + h.phase) * 0.13;
+    h.ring.scale.set(s, s, 1);
+    h.ringMat.color.setHex(h.charge > 25 ? 0x37ff9a : 0xff9a3c);
+    h.beamMat.opacity = 0.09 + 0.05 * (0.5 + 0.5 * Math.sin(now * 0.003 + h.phase)) + (h.used ? 0.1 : 0);
+    if (h.grp.children[3]) h.grp.children[3].position.y = 2.6 + Math.sin(now * 0.003 + h.phase) * 0.14;
+    if (h.grp.children[4]) h.grp.children[4].position.y = 2.6 + Math.sin(now * 0.003 + h.phase) * 0.14;
+  });
+}
+
+/* ---- Living world loop: flags wave, snow falls, ambience, extra scroll lock ---- */
+var livelyLast = performance.now(), ambSndT = 0;
+function livelyLoop(){
+  requestAnimationFrame(livelyLoop);
+  var now = performance.now();
+  var dt = Math.min(0.05, (now - livelyLast) / 1000); livelyLast = now;
+  var t = now * 0.001;
+  flagMeshes.forEach(function(f){
+    f.mesh.rotation.y = Math.sin(t * 3.1 + f.phase) * 0.38;
+    f.mesh.rotation.z = Math.sin(t * 4.3 + f.phase) * 0.1;
+    var sc = 1 + Math.sin(t * 5.2 + f.phase) * 0.07; f.mesh.scale.set(sc, 1, 1);
+  });
+  if (ambientPts){
+    ambientPts.rotation.y += dt * 0.008;
+    var def = MAPS[curMapKey];
+    if (def && def.groundKind === "snow"){
+      var posA = ambientPts.geometry.attributes.position;
+      for (var i = 0; i < posA.count; i++){
+        var y = posA.getY(i) - dt * 1.6;
+        if (y < 0.3) y = 11;
+        posA.setY(i, y);
+      }
+      posA.needsUpdate = true;
+    }
+  }
+  if (G.playing && !G.paused && (G.state === "live" || G.state === "freeze")) tickHeals(dt, now);
+  else { var hf2 = $("heal-flash"); if (hf2) hf2.style.opacity = 0; }
+  if (G.playing && AC && now - ambSndT > 11000){ ambSndT = now; noiseBurst(0.9, 0.03, 480); }
+}
+livelyLoop();
+window.addEventListener("wheel", function(e){ if (G.playing) e.preventDefault(); }, { passive: false });
+window.addEventListener("keydown", function(e){
+  if (G.playing && (e.code === "Space" || e.code.indexOf("Arrow") === 0)) e.preventDefault();
+}, true);
+
+/* ---- Host a game: room codes lock in map, mode, difficulty, squad size ---- */
+var HOST = { code: null };
+var HOST_MAPS = ["foundry", "canopy", "helios"];
+var HOST_DIFFS = ["easy", "normal", "hard"];
+var HOST_COUNTS = [5, 7, 10];
+function setSegOn(id, attr, val){
+  var seg = $(id); if (!seg) return;
+  seg.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.getAttribute(attr) === String(val)); });
+}
+function hostSettingsNum(){
+  var mi = Math.max(0, HOST_MAPS.indexOf(curMapKey));
+  var mo = G.mode === "ffa" ? 1 : 0;
+  var di = Math.max(0, HOST_DIFFS.indexOf(G.diff));
+  var ci = HOST_COUNTS.indexOf(G.botCount || 7); if (ci < 0) ci = 1;
+  return ((mi * 2 + mo) * 3 + di) * 3 + ci;
+}
+function refreshHostPanel(){
+  var el = $("host-code"); if (!el) return;
+  if (HOST.code){
+    el.textContent = HOST.code + "  ·  " + MAPS[curMapKey].name + " · " + (G.mode === "team" ? "Squad Clash" : "Mayhem FFA") + " · " + (G.botCount || 7) + " bots";
+  }
+  var sb = $("status-bots"); if (sb) sb.textContent = (G.botCount || 7) + " operators · pathfinding AI";
+}
+$("btn-host").addEventListener("click", function(){
+  audioInit();
+  var n = hostSettingsNum() * 7919 + 137;
+  HOST.code = "NB-" + n.toString(36).toUpperCase() + "-" + Math.floor(rand(1000, 9999));
+  $("btn-copy-code").disabled = false;
+  refreshHostPanel(); sfxClick();
+  toast("Room hosted: " + HOST.code + " · Share the code, friends tap Join for the same setup.");
+});
+$("btn-copy-code").addEventListener("click", function(){
+  if (!HOST.code) return;
+  var done = function(){ toast("Room code copied: " + HOST.code); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(HOST.code).then(done, done);
+  else done();
+});
+$("btn-join").addEventListener("click", function(){
+  var raw = ($("join-code").value || "").trim().toUpperCase();
+  var parts = raw.split("-");
+  var n = parts.length >= 2 && parts[0] === "NB" ? parseInt(parts[1], 36) : NaN;
+  var v = (n - 137) / 7919;
+  if (!raw || isNaN(n) || v < 0 || Math.floor(v) !== v || v > 53){ toast("That room code does not check out. Codes look like NB-X7K2P-4821."); return; }
+  var ci = v % 3; v = (v - ci) / 3;
+  var di = v % 3; v = (v - di) / 3;
+  var mo = v % 2; var mi = (v - mo) / 2;
+  if (mi < 0 || mi > 2){ toast("That room code does not check out."); return; }
+  G.mode = mo ? "ffa" : "team"; G.diff = HOST_DIFFS[di]; G.botCount = HOST_COUNTS[ci];
+  setSegOn("mode-seg", "data-mode", G.mode);
+  setSegOn("diff-seg", "data-diff", G.diff);
+  setSegOn("bots-seg", "data-bots", G.botCount);
+  setSegOn("map-cards", "data-map", HOST_MAPS[mi]);
+  buildMap(HOST_MAPS[mi]);
+  $("status-mode").textContent = G.mode === "team" ? "Squad Clash · First to 7 rounds" : "Mayhem FFA · First to 20";
+  $("status-map").textContent = MAPS[curMapKey].name;
+  HOST.code = raw; $("btn-copy-code").disabled = false;
+  refreshHostPanel(); sfxClick();
+  toast("Joined room " + raw + " · Same arena, mode, difficulty and squad size as the host. Hit PLAY!");
+});
+segWire("bots-seg", "data-bots", function(v){ G.botCount = +v; refreshHostPanel(); });
+$("btn-play").addEventListener("click", function(){ if (HOST.code) setTimeout(function(){ toast("Room " + HOST.code + " · " + MAPS[curMapKey].name + " · good luck!"); }, 60); });
+
 
 /* ---------------- Boot ---------------- */
 initThree();
