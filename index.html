@@ -1652,13 +1652,57 @@ function segSeg(ax,ay,bx,by,cx,cy,dx,dy){
   var u = ((cx-ax)*(by-ay) - (cy-ay)*(bx-ax)) / d;
   return t>=0 && t<=1 && u>=0 && u<=1;
 }
+/* Spawn zones scattered across each map: red/enemy zones cover the north edge,
+   both upper corners, east + west flanks and mid-side lanes; blue zones mirror
+   them in the south. FFA uses every zone. All points sit on roads/plazas so
+   bots never spawn inside a building (placeBot also runs collide()). */
+var SPAWN_ZONES = {
+  foundry: { /* Neo City Prime */
+    red:  [[0,-74],[62,-62],[-44,-44],[44,-44],[0,-44],[10,-58],[-44,-20],[44,-20],[-66,0]],
+    blue: [[0,74],[-62,62],[44,44],[-44,44],[0,44],[10,58],[44,20],[-44,20],[66,0]]
+  },
+  canopy: { /* Himalaya Ridge */
+    red:  [[0,-78],[0,-58],[-34,-58],[34,-34],[58,-40],[-58,-58],[-24,-24],[40,-64],[52,0]],
+    blue: [[0,78],[0,58],[34,58],[-34,34],[-58,40],[58,58],[8,30],[-52,0]]
+  },
+  helios: { /* Souk District */
+    red:  [[0,-66],[0,-54],[0,-35],[35,-35],[-35,-35],[20,-20],[-20,-20],[35,0],[-54,0]],
+    blue: [[0,66],[0,54],[0,35],[35,35],[-35,35],[20,20],[-20,20],[-35,0],[54,0]]
+  }
+};
 function spawnPoints(team){
   var def = MAPS[curMapKey], s = def.size - 6;
+  var V = function(p){ return new THREE.Vector3(p[0], 1.7, p[1]); };
+  var zones = SPAWN_ZONES[curMapKey];
   if (G.mode === "ffa"){
-    return [ [0,-s],[s,0],[0,s],[-s,0],[s*0.6,-s*0.6],[-s*0.6,s*0.6],[s*0.6,s*0.6],[-s*0.6,-s*0.6] ].map(function(p){ return new THREE.Vector3(p[0], 1.7, p[1]); });
+    var all = zones ? zones.red.concat(zones.blue)
+      : [ [0,-s],[s,0],[0,s],[-s,0],[s*0.6,-s*0.6],[-s*0.6,s*0.6],[s*0.6,s*0.6],[-s*0.6,-s*0.6] ];
+    return all.map(V);
   }
+  if (zones) return (team === "blue" ? zones.blue : zones.red).map(V);
   if (team === "blue") return [ new THREE.Vector3(-6,1.7,s), new THREE.Vector3(0,1.7,s+2 > def.size-2 ? def.size-3 : s+2), new THREE.Vector3(6,1.7,s), new THREE.Vector3(0,1.7,s-3) ];
   return [ new THREE.Vector3(-6,1.7,-s), new THREE.Vector3(0,1.7,-s), new THREE.Vector3(6,1.7,-s), new THREE.Vector3(0,1.7,-s+3) ];
+}
+/* Pick a spawn zone at random for this bot: enemies prefer a zone far from the
+   player, and no bot spawns on top of another bot, so the enemy team spreads
+   out over the whole map instead of stacking in one corner. */
+function pickSpawnPoint(bot){
+  var pts = spawnPoints(bot.team);
+  var order = pts.map(function(_, i){ return i; });
+  for (var i = order.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+  var isEnemy = G.mode === "ffa" || bot.team !== player.team;
+  var best = null, bestScore = -1e9;
+  for (var k = 0; k < order.length; k++){
+    var p = pts[order[k]];
+    var dPlayer = (player && player.pos) ? Math.hypot(p.x - player.pos.x, p.z - player.pos.z) : 99;
+    var crowded = false;
+    for (var m = 0; m < G.bots.length; m++){ var ob = G.bots[m]; if (ob !== bot && ob.alive && Math.hypot(ob.pos.x - p.x, ob.pos.z - p.z) < 5){ crowded = true; break; } }
+    if (crowded) continue;
+    if (isEnemy && dPlayer < 16) continue;
+    var score = Math.min(dPlayer, 60) + Math.random() * 24;
+    if (score > bestScore){ bestScore = score; best = p; }
+  }
+  return best || pts[Math.floor(Math.random() * pts.length)];
 }
 
 /* ---------------- Bots ---------------- */
@@ -1714,9 +1758,8 @@ function makeBot(name, team, isFFA){
   return bot;
 }
 function placeBot(bot, idx){
-  var pts = spawnPoints(bot.team);
-  var p = G.mode === "ffa" ? pts[idx % pts.length] : pts[idx % pts.length];
-  bot.pos.set(p.x + rand(-1.5,1.5), 0, p.z + rand(-1.5,1.5));
+  var p = pickSpawnPoint(bot);
+  bot.pos.set(p.x + rand(-1.2,1.2), 0, p.z + rand(-1.2,1.2));
   collide(bot.pos, 0.5);
   bot.hp = bot.maxHp; bot.alive = true; bot.mesh.visible = true;
   bot.target = null; bot.wander = null; bot.streak = 0; bot.burstLeft = 0; bot.reactT = 0; bot.hadSeen = false; bot.wp = null; bot.threatPos = null;
@@ -2788,9 +2831,8 @@ function findPath(sx, sz, tx, tz){
 
 /* ---- placeBot / spawnMatchBots: squad sizes from the host panel ---- */
 function placeBot(bot, idx){
-  var pts = spawnPoints(bot.team);
-  var p = pts[idx % pts.length];
-  bot.pos.set(p.x + rand(-1.5, 1.5), 0, p.z + rand(-1.5, 1.5));
+  var p = pickSpawnPoint(bot);
+  bot.pos.set(p.x + rand(-1.2, 1.2), 0, p.z + rand(-1.2, 1.2));
   collide(bot.pos, 0.5);
   bot.hp = bot.maxHp; bot.alive = true; bot.mesh.visible = true;
   bot.target = null; bot.wander = null; bot.streak = 0; bot.burstLeft = 0; bot.reactT = 0; bot.hadSeen = false; bot.wp = null; bot.threatPos = null;
