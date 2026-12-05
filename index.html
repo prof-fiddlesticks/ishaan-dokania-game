@@ -290,6 +290,38 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     .map-cards{grid-template-columns:1fr}
     .brand .byline .chip{font-size:.64rem}
   }
+
+  /* ---------- SITE LINK, LEADERBOARD, HUD POLISH ---------- */
+  .site-link{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:rgba(184,230,46,.14);border:1px solid var(--accent);color:#e6ffb0;border-radius:999px;padding:8px 18px;font-family:var(--disp);font-weight:700;letter-spacing:.1em;font-size:.95rem;text-decoration:none}
+  .site-link:hover{background:var(--accent);color:#0b1005}
+  .site-link .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  a.foot-link{color:var(--accent-hi);font-weight:700;text-decoration:none}
+  a.foot-link:hover{text-decoration:underline}
+  .kv a{color:var(--accent-hi);text-decoration:none;font-family:var(--disp)}
+  .kv a:hover{text-decoration:underline}
+  #hud-kd{position:absolute;top:14px;right:14px;background:rgba(8,10,13,.78);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 14px;font-size:.95rem;letter-spacing:.12em;color:#dbe4ea;backdrop-filter:blur(6px)}
+  #hud-kd b{color:#fff;font-size:1.15rem}
+  #hud-kd .kd-rubies{color:#ffd9df}
+  #killfeed{top:64px}
+  #hud-loc{position:absolute;top:172px;left:14px;font-size:.72rem;letter-spacing:.3em;color:#e6ffb0;text-shadow:0 1px 4px #000;background:rgba(8,10,13,.55);padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.1)}
+  #hud-bl{background:rgba(8,10,13,.72);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;backdrop-filter:blur(6px)}
+  #hud-br{background:rgba(8,10,13,.72);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
+  #hud-top{border-radius:14px;padding:9px 20px}
+  #timer{font-size:1.35rem}
+  .earn-line.neg b{color:#ff8fa3}
+  #me-lost{font-family:var(--disp);font-weight:700;color:#ff8fa3;margin:4px 0 0}
+  table.score td.rank,table.score th.rank{width:2.4em;color:var(--muted)}
+  table.score tr.r1 td{color:var(--gold);font-weight:700}
+  table.score tr.r2 td{color:#e8edf2;font-weight:700}
+  table.score tr.r3 td{color:#e0a878;font-weight:700}
+  .lb-scroll{overflow-x:auto}
+  .lb-scroll table.score{min-width:520px}
+  #leaderboard .sheet{max-width:860px}
+  .lb-preview-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.98rem}
+  .lb-preview-row:last-child{border-bottom:0}
+  .lb-preview-row b{font-family:var(--disp)}
+  .lb-preview-row .rk{color:var(--gold);font-family:var(--disp);font-weight:700;width:1.8em}
+  @media (max-width:820px){ #hud-loc{display:none} #hud-kd{font-size:.8rem;padding:6px 10px} #killfeed{top:170px} }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *{animation-duration:.01ms!important;transition-duration:.01ms!important}
@@ -307,11 +339,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   <div id="hud" class="hidden">
     <div id="vignette"></div><div id="dmg-flash"></div><div id="scope"></div>
     <div id="minimap-wrap"><canvas id="minimap" width="148" height="148"></canvas></div>
+    <div id="hud-loc">FOUNDRY NINE · SOUTH SPAWN</div>
     <div id="hud-top">
       <div class="score blue" id="score-blue">0</div>
       <div class="mid"><div id="round-label">ROUND 1</div><div id="timer">1:30</div></div>
       <div class="score red" id="score-red">0</div>
     </div>
+    <div id="hud-kd">K <b id="hud-k">0</b> &nbsp;D <b id="hud-d">0</b> &nbsp;<span class="kd-rubies">♦ <b id="hud-kd-rubies">0</b></span></div>
     <div id="killfeed"></div>
     <div id="crosshair"></div><div id="hitmarker"></div>
     <div id="banner" class="hidden"><div class="big" id="banner-big">ROUND 1</div><div class="sub" id="banner-sub"></div></div>
@@ -348,6 +382,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <button class="btn primary" id="btn-resume">Resume match</button>
       <button class="btn" id="btn-pause-settings">Settings</button>
       <button class="btn" id="btn-scoreboard">Scoreboard</button>
+      <button class="btn" id="btn-pause-lb">Leaderboard</button>
       <button class="btn" id="btn-quit">Quit to lobby</button>
     </div>
   </div>
@@ -358,7 +393,23 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <h2>Scoreboard</h2>
       <p id="sb-mode" style="margin-top:0"></p>
       <div id="sb-tables"></div>
+      <button class="btn" id="btn-sb-lb">Full leaderboard</button>
       <button class="btn primary" id="btn-sb-close">Back</button>
+    </div>
+  </div>
+
+
+  <!-- Leaderboard -->
+  <div id="leaderboard" class="overlay hidden">
+    <div class="sheet">
+      <h2>Leaderboard</h2>
+      <p id="lb-mode" style="margin-top:0">Session leaderboard · Nova Breach</p>
+      <h3>Career · this session</h3>
+      <div class="lb-scroll"><table class="score"><thead><tr><th class="rank">#</th><th>Player</th><th class="n">Matches</th><th class="n">Wins</th><th class="n">Win %</th><th class="n">K</th><th class="n">D</th><th class="n">K/D</th><th class="n">HS</th><th class="n">Best streak</th><th class="n">Rubies</th></tr></thead><tbody id="lb-career-body"></tbody></table></div>
+      <h3>Current match standings</h3>
+      <div class="lb-scroll"><table class="score"><thead><tr><th class="rank">#</th><th>Player</th><th>Team</th><th class="n">K</th><th class="n">D</th><th class="n">K/D</th><th class="n">Acc</th><th class="n">HS</th><th class="n">Score</th></tr></thead><tbody id="lb-match-body"></tbody></table></div>
+      <p class="tiny">Score = K × 100 + headshots × 25 − deaths × 40 + best streak × 10. Career stats cover every match you finish in this visit and reset when the page closes. Deaths cost 10 rubies each, so the smartest players stay alive.</p>
+      <button class="btn primary" id="btn-lb-close">Back</button>
     </div>
   </div>
 
@@ -393,7 +444,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <h3>Team match</h3>
       <p>Blue vs Red, elimination rounds on a shorter 90-second clock. Win a round by taking out the whole enemy team. <b>First team to 7 rounds takes the match</b>, so every round counts and matches stay snappy.</p>
       <h3>Rubies &amp; the shop</h3>
-      <p>Every elimination earns <b>+5 rubies</b> (headshot kills pay <b>+8</b>), round wins pay <b>+15</b> and match wins pay <b>+50</b>. Open the <b>Ruby Shop</b> in the lobby to buy stronger weapons like the Scatterjack shotgun and Tempest AR, plus gear like reinforced armor and faster regen. Sign in with Google from the lobby for a one-time <b>+50 ruby</b> bonus.</p>
+      <p>Every elimination earns <b>+5 rubies</b> (headshot kills pay <b>+8</b>), round wins pay <b>+15</b> and match wins pay <b>+50</b>, but <b>every death costs you −10 rubies</b> (never below zero), so staying alive matters as much as getting eliminations. Open the <b>Ruby Shop</b> in the lobby to buy stronger weapons like the Scatterjack shotgun and Tempest AR, plus gear like reinforced armor and faster regen. Sign in with Google from the lobby for a one-time <b>+50 ruby</b> bonus.</p>
       <h3>Free-for-all</h3>
       <p>Everyone for themselves, instant respawns. <b>First to 20 eliminations wins.</b></p>
       <h3>Controls</h3>
@@ -415,8 +466,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       </div>
       <p id="me-mvp" style="color:var(--gold);font-weight:700"></p>
       <p id="me-rubies"></p>
+      <p id="me-lost"></p>
       <button class="btn primary" id="btn-again">Play again</button>
       <button class="btn" id="btn-me-score">Full scoreboard</button>
+      <button class="btn" id="btn-me-lb">Leaderboard</button>
       <button class="btn" id="btn-me-lobby">Back to lobby</button>
     </div>
   </div>
@@ -429,7 +482,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <p style="margin:0">Spend the rubies you earn in matches on stronger guns and gear. Owned weapons stay yours for the whole session: equip them here, then switch in game with <b>1–6</b>.</p>
       <div class="shop-balance">
         <span class="ruby-pill"><span class="ruby-gem"></span><span id="shop-ruby-num">0</span>&nbsp;rubies</span>
-        <span style="color:var(--muted);font-size:.92rem">Kills +5 · Headshot kill +8 · Round win +15 · Match win +50</span>
+        <span style="color:var(--muted);font-size:.92rem">Kills +5 · Headshot kill +8 · Round win +15 · Match win +50 · Death −10</span>
       </div>
       <h3>Weapons</h3>
       <div class="shop-grid" id="shop-weapons"></div>
@@ -441,6 +494,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <div class="earn-line"><span>Win a round (Squad Clash)</span><b>+15 rubies</b></div>
       <div class="earn-line"><span>Win a match</span><b>+50 rubies</b></div>
       <div class="earn-line"><span>Finish a match (any result)</span><b>+10 rubies</b></div>
+      <div class="earn-line neg"><span>Death (each time you are eliminated)</span><b>−10 rubies</b></div>
       <div class="earn-line"><span>Sign in with Google (once)</span><b>+50 rubies</b></div>
       <button class="btn primary" id="btn-shop-close">Done shopping</button>
     </div>
@@ -464,8 +518,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <div class="presented-badge"><i>ID</i> Presented by <b>Ishaan Dokania</b></div>
       <h1><span class="thin">NOVA</span> <span class="strike">BREACH</span></h1>
       <div class="hero-sub">Browser FPS &nbsp;<span>///</span>&nbsp; Dash &amp; Regen &nbsp;<span>///</span>&nbsp; Three Original Arenas</div>
+      <div><a class="site-link" href="https://nova.onrender.com" target="_blank" rel="noopener"><span class="dot"></span>Play at nova.onrender.com</a></div>
       <div class="byline">
-        <span class="chip hot"><strong>New:</strong>&nbsp;Rubies, shop &amp; Google sign-in</span>
+        <span class="chip hot"><strong>New:</strong>&nbsp;Elite bots, detailed city arenas &amp; full leaderboard</span>
         <span class="chip"><strong>3</strong> Original arenas</span>
         <span class="chip"><strong>7</strong> Bots per match</span>
         <span class="chip"><strong>6</strong> Weapons · Ruby shop</span>
@@ -501,9 +556,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
         <label class="flabel">Arena</label>
         <div class="map-cards" id="map-cards">
-          <button class="map-card on" data-map="foundry"><div class="swatch" style="background:linear-gradient(135deg,#3a2f28,#8a5a34 55%,#d99a4e)"></div><b>Foundry Nine</b><span>Smelter halls, crossing lanes, hot mid</span></button>
-          <button class="map-card" data-map="canopy"><div class="swatch" style="background:linear-gradient(135deg,#1e3a24,#3f7a3a 55%,#9dc86e)"></div><b>Canopy Ruins</b><span>Overgrown temple ruins, sneaky flanks</span></button>
-          <button class="map-card" data-map="helios"><div class="swatch" style="background:linear-gradient(135deg,#2a2138,#6b4a8a 55%,#e8875a)"></div><b>Helios Deck</b><span>Orbital deck at sunset, long railgun lanes</span></button>
+          <button class="map-card on" data-map="foundry"><div class="swatch" style="background:linear-gradient(135deg,#3a2f28,#8a5a34 55%,#d99a4e)"></div><b>Foundry Nine</b><span>Old-town streets, MID corner, sunset lanes</span></button>
+          <button class="map-card" data-map="canopy"><div class="swatch" style="background:linear-gradient(135deg,#1e3a24,#3f7a3a 55%,#9dc86e)"></div><b>Canopy Ruins</b><span>Ruined stone town, trees, sneaky flanks</span></button>
+          <button class="map-card" data-map="helios"><div class="swatch" style="background:linear-gradient(135deg,#2a2138,#6b4a8a 55%,#e8875a)"></div><b>Helios Deck</b><span>Sunset port town, tall blocks, long lanes</span></button>
         </div>
 
         <label class="flabel">Bot difficulty</label>
@@ -527,6 +582,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         </div>
         <button class="btn" id="btn-lobby-shop" style="width:100%;margin-top:8px;border-color:rgba(255,77,109,.6);color:#ffd9df">Ruby shop · <span id="lobby-ruby-num2">0</span> rubies</button>
         <button class="btn" id="btn-lobby-score" style="width:100%;margin-top:8px">Scoreboard &amp; my stats</button>
+        <button class="btn" id="btn-lobby-lb" style="width:100%;margin-top:8px;border-color:rgba(255,195,51,.6);color:#ffe9a8">Leaderboard</button>
         <p class="tiny">Bots fill every slot instantly, so a match starts the second you press Play. Rubies, your shop gear and your sign-in last for this visit, so spend and play in the same session. Tip: dash (Q) right after a reload to break an enemy's aim.</p>
       </div>
 
@@ -536,6 +592,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         <div class="kv"><span>Players</span><b>1 (you) + bots</b></div>
         <div class="kv"><span>Bots ready</span><b>7 operators</b></div>
         <div class="kv"><span>Server wait</span><b>None · starts instantly</b></div>
+        <div class="kv"><span>Website</span><b><a href="https://nova.onrender.com" target="_blank" rel="noopener">nova.onrender.com</a></b></div>
+        <div class="kv"><span>Death penalty</span><b>−10 rubies per death</b></div>
         <div class="kv"><span>Mode</span><b id="status-mode">Squad Clash · First to 7 rounds</b></div>
         <div class="kv"><span>Arena</span><b id="status-map">Foundry Nine</b></div>
         <h2 style="margin-top:22px">Built different</h2>
@@ -547,8 +605,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           <li><b>Live minimap</b>, kill feed &amp; hitmarkers</li>
           <li><b>Rubies</b> — earn them for kills &amp; wins, spend them in the shop</li>
           <li><b>Google sign-in</b> — profile + a +50 ruby bonus</li>
+          <li><b>Elite bots</b> — roles, strafing, dodging, team intel &amp; predictive aim</li>
+          <li><b>Death costs rubies</b> — every elimination against you is −10</li>
+          <li><b>Full leaderboard</b> — career + live match standings, press L</li>
           <li><b>Phone &amp; tablet controls</b> built in</li>
         </ul>
+        <h2 style="margin-top:22px">Leaderboard · Top 5 this session</h2>
+        <div id="lb-preview"><p class="tiny" style="margin:0">No matches yet this session. Finish a match and the standings land here.</p></div>
+        <button class="btn" id="btn-lb-open2" style="width:100%;margin-top:10px">Full leaderboard</button>
         <h2 style="margin-top:22px">My career stats</h2>
         <div id="career"><p class="tiny" style="margin:0">No matches yet this session. Finish a match and your eliminations, accuracy and best streak land here.</p></div>
       </div>
@@ -576,6 +640,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           <tr><td><kbd>Shift</kbd></td><td>Sprint</td></tr>
           <tr><td><kbd>Space</kbd></td><td>Jump</td></tr>
           <tr><td><kbd>Tab</kbd></td><td>Scoreboard</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Full leaderboard</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Pause</td></tr>
         </table>
       </div>
@@ -590,7 +655,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           <tr><td><b style="color:#ff8fa3">6 · Phantom Railgun</b></td><td>Shop · 250 rubies. The Longbow, perfected: 150 damage and a bigger mag.</td></tr>
         </table>
         <h3 style="margin-top:20px">Rubies</h3>
-        <p style="color:var(--muted);margin:0">Kills pay +5 rubies (+8 for a headshot kill), round wins +15, match wins +50. Spend them in the Ruby Shop in the lobby on the three weapons above plus gear: reinforced armor, regen boost, dash overdrive, extended mags and the bounty charm that pays +50% rubies on every kill.</p>
+        <p style="color:var(--muted);margin:0">Kills pay +5 rubies (+8 for a headshot kill), round wins +15, match wins +50, and every death costs you −10 rubies, so your balance rewards surviving as well as fragging. Spend them in the Ruby Shop in the lobby on the three weapons above plus gear: reinforced armor, regen boost, dash overdrive, extended mags and the bounty charm that pays +50% rubies on every kill.</p>
         <h3 style="margin-top:20px">On phone &amp; tablet</h3>
         <p style="color:var(--muted);margin:0">Left stick to move, drag the right side of the screen to aim, and use the FIRE, JUMP, RLD, SWAP and DASH buttons. Health comes back after 4 seconds out of fire, so use cover. The game detects touch automatically.</p>
       </div>
@@ -605,9 +670,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <div class="old">
         <h3>THE THREE ARENAS</h3>
         <ul>
-          <li><b style="color:#fff">Foundry Nine</b> — smelter halls with a hot, exposed mid and two furnace flanks</li>
-          <li><b style="color:#fff">Canopy Ruins</b> — broken temple walls and greenery, built for sneaky flanks</li>
-          <li><b style="color:#fff">Helios Deck</b> — an orbital deck at sunset with the longest sightlines in the game</li>
+          <li><b style="color:#fff">Foundry Nine</b> — old-town foundry streets: sandstone blocks with lit windows and shutters, a signed MID corner and two furnace flanks</li>
+          <li><b style="color:#fff">Canopy Ruins</b> — a ruined stone town taken back by trees and grass, built for sneaky flanks</li>
+          <li><b style="color:#fff">Helios Deck</b> — a sunset port town of tall orange blocks, dock signs and the longest sightlines in the game</li>
         </ul>
       </div>
       <div class="new">
@@ -624,6 +689,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     </div>
   </section>
 
+
+  <section class="page" id="leaderboard-section">
+    <div class="kicker dark">Leaderboard</div>
+    <h2>Every match. <em>Ranked.</em></h2>
+    <p class="lede">The full session leaderboard tracks you and all seven bot operators across every match you finish: wins, eliminations, K/D, headshots, best streaks and net rubies. Deaths cost 10 rubies each, so the top of the board belongs to players who frag <b>and</b> survive. Press <b>L</b> in game or open the leaderboard from the lobby at any time.</p>
+    <div class="panel" style="margin-top:22px">
+      <h3>Career · this session</h3>
+      <div class="lb-scroll"><table class="score"><thead><tr><th class="rank">#</th><th>Player</th><th class="n">Matches</th><th class="n">Wins</th><th class="n">Win %</th><th class="n">K</th><th class="n">D</th><th class="n">K/D</th><th class="n">HS</th><th class="n">Best streak</th><th class="n">Rubies</th></tr></thead><tbody id="lbp-career"></tbody></table></div>
+      <h3 style="margin-top:22px">Current match standings</h3>
+      <div class="lb-scroll"><table class="score"><thead><tr><th class="rank">#</th><th>Player</th><th>Team</th><th class="n">K</th><th class="n">D</th><th class="n">K/D</th><th class="n">Acc</th><th class="n">HS</th><th class="n">Score</th></tr></thead><tbody id="lbp-match"></tbody></table></div>
+      <p class="tiny">Standings start empty each visit and fill in as matches are played. Bots are ranked on exactly the same numbers as you.</p>
+    </div>
+  </section>
+
   <section class="page" id="files">
     <div class="kicker">Your files &amp; steps</div>
     <h2>Take the game <em>with you</em></h2>
@@ -632,7 +711,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     <ol class="steps">
       <li><b>Download the file.</b><p>Tap the button above and save <code>novabreach.html</code>. That one file is the entire game: lobby, arenas, bots, sound and all.</p></li>
       <li><b>Play it on any computer.</b><p>Double-click the file. It opens in Chrome or Edge and plays right away. Send the same file to a friend and they can play it too.</p></li>
-      <li><b>Put it on your own website (free, on Render).</b><p>Make a free account at render.com, choose <b>New → Static Site</b>, connect a GitHub repo containing the file (rename it to <code>index.html</code> first), set the publish directory to the repo root, and click <b>Create Static Site</b>. Render gives you a public link like <code>your-game.onrender.com</code> that you can share with anyone.</p></li>
+      <li><b>Play it on the official website.</b><p>Nova Breach lives at <a class="foot-link" href="https://nova.onrender.com" target="_blank" rel="noopener"><code>nova.onrender.com</code></a> — open <b>https://nova.onrender.com</b> in any browser and press Play. Share that link with anyone and they are in the same arenas in seconds, no download needed.</p></li>
       <li><b>Or use GitHub Pages.</b><p>Create a repo, upload the file as <code>index.html</code>, then open <b>Settings → Pages</b> and deploy from the main branch. Your game gets a free <code>username.github.io</code> link.</p></li>
       <li><b>Make it yours.</b><p>Open the file in any text editor and search for <code>Ishaan Dokania</code> to change the name, or search for <code>--accent</code> to change the main color. Save, re-upload, done.</p></li>
     </ol>
@@ -641,6 +720,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   <footer>
     <div class="foot-title">NOVA BREACH</div>
     <div style="margin-top:6px">Presented by <b>Ishaan Dokania</b></div>
+    <div style="margin-top:8px">Play online: <a class="foot-link" href="https://nova.onrender.com" target="_blank" rel="noopener">nova.onrender.com</a></div>
     <span style="font-size:.9rem">An original browser FPS. Runs 100% in your browser: sign in with Google, earn rubies, and gear up in the Ruby Shop.</span>
   </footer>
 </div>
@@ -746,44 +826,189 @@ function onResize(){
 
 /* ---------------- Maps ---------------- */
 /* box: [x, z, w, d, h, colorKey]  — arena is 64 x 64, walls at edges */
+/* ---------------- Maps: 3 detailed sunset city arenas ---------------- */
+/* buildings: [x, z, w, d, h, facadeVariant] · boxes: [x, z, w, d, h, colorKey] cover
+   roads: [x, z, w, d] cobblestone streets · signs: [x, z, rotY, text] · lamps/trees/barrels/barriers: [x, z] */
 var MAPS = {
   foundry: {
-    name:"Foundry Nine", size:32, sky:0xd8b28a, fog:0xc9a37e, fogFar:95, ground:0x6b5a48, sun:0xffe3c0, sunI:1.05, amb:0.55,
-    boxes:[
-      [0,-12, 16,2, 3.4,"furn"],[-13,-4, 2,10, 3,"pipe"],[13,-4, 2,10, 3,"pipe"],
-      [-7,3, 7,2, 1.3,"crate"],[7,3, 7,2, 1.3,"crate"],[0,11, 10,2, 3,"furn"],
-      [-17,13, 2,9, 2.4,"wall"],[17,13, 2,9, 2.4,"wall"],[-5,-22, 5,2, 1.3,"crate"],
-      [5,-22, 5,2, 1.3,"crate"],[-21,-18, 7,2, 2,"wall"],[21,-18, 7,2, 2,"wall"],
-      [0,-3, 5,5, 2.6,"furn"],[-23,5, 2,7, 1.3,"crate"],[23,5, 2,7, 1.3,"crate"],
-      [-13,23, 9,2, 2,"wall"],[13,23, 9,2, 2,"wall"]
+    name:"Foundry Nine", size:32, sky:0xf0b183, fog:0xe2a87c, fogFar:118, sun:0xffd9a3, sunI:1.25, amb:0.62, sunPos:[30,26,-24],
+    groundKind:"sand", groundCss:"#cda87a", cobbleCss:"#4c423a", roofCol:0x7a4a32, baseCol:0x57504a, litChance:0.38,
+    facades:[
+      { wall:"#e9cfa3", shutter:"#1e6f6a", trim:"#f4e8d2", door:"#6e3b22" },
+      { wall:"#dda06b", shutter:"#175e5c", trim:"#f7e3c8", door:"#5e3018" },
+      { wall:"#d9b98c", shutter:"#2a7a6e", trim:"#efe0c2", door:"#74452a" }
     ],
+    buildings:[
+      [-19,-19, 12,10, 11,0],[19,-19, 12,10, 13,1],[-20,3, 10,13, 9,2],[20,3, 10,13, 15,1],
+      [-18,20, 11,9, 8,1],[18,20, 11,9, 10,0],[-12,-24, 7,6, 8,2],[12,-24, 7,6, 9,0],
+      [-12,24, 7,6, 7,0],[12,24, 7,6, 8,2],[-26,-6, 7,8, 12,2],[26,-8, 7,9, 10,0]
+    ],
+    boxes:[
+      [0,-12, 14,2, 1.2,"crate"],[-8,-7, 2,7, 1.1,"crate"],[8,-7, 2,7, 1.1,"crate"],[0,0, 6,6, 1.7,"furn"],
+      [-7,8, 6,2, 1.2,"crate"],[7,8, 6,2, 1.2,"crate"],[0,14, 12,2, 1.2,"crate"],[-14,-13, 2,6, 2.3,"wall"],
+      [14,-13, 2,6, 2.3,"wall"],[-4,-19, 3,3, 1.1,"crate"],[4,19, 3,3, 1.1,"crate"],[-22,12, 4,2, 1.1,"crate"],
+      [22,12, 4,2, 1.1,"crate"],[0,-19, 4,2, 1.0,"crate"],[0,20, 4,2, 1.0,"crate"]
+    ],
+    roads:[[0,0, 11,64],[0,0, 64,11],[0,20, 20,14],[0,-20, 20,14]],
+    signs:[[0,3.7, Math.PI, "MID \u2192"],[0,-3.7, 0, "MID \u2192"],[-15.1,3, Math.PI/2, "\u2190 A"],[15.1,3, -Math.PI/2, "B \u2192"],[-19,-13.8, 0, "FOUNDRY"],[19,-13.8, 0, "A \u00B7 B"],[-18,15.3, 0, "SPAWN"]],
+    lamps:[[-6,-6],[6,6],[-6,14],[6,-14],[0,-24],[0,24]],
+    trees:[], barrels:[[-6,-14],[6,12],[-15,6]], barriers:[[-3,-4, 0],[3,10, 0]],
     colors:{ furn:0x8a5a34, pipe:0x5a6b72, crate:0x9a7d4f, wall:0x7d7268 }
   },
   canopy: {
-    name:"Canopy Ruins", size:32, sky:0xa8d8a0, fog:0x9cc492, fogFar:85, ground:0x4a6b3a, sun:0xfff6d8, sunI:1.0, amb:0.6,
-    boxes:[
-      [0,-15, 12,3, 3.6,"ruin"],[-15,-7, 3,12, 3,"ruin"],[15,-7, 3,12, 3,"ruin"],
-      [-8,1, 6,2, 1.2,"stone"],[8,1, 6,2, 1.2,"stone"],[0,9, 5,8, 2,"ruin"],
-      [-14,11, 8,2, 2.2,"stone"],[14,11, 8,2, 2.2,"stone"],[0,-25, 7,2, 1.2,"stone"],
-      [-22,-16, 2,9, 2,"ruin"],[22,-16, 2,9, 2,"ruin"],[-9,19, 7,2, 1.2,"stone"],
-      [9,19, 7,2, 1.2,"stone"],[-22,19, 2,7, 3,"ruin"],[22,19, 2,7, 3,"ruin"],[0,25, 12,2, 2,"stone"],
-      [-4,-7, 4,4, 1,"stone"],[4,-7, 4,4, 1,"stone"]
+    name:"Canopy Ruins", size:32, sky:0xeec79b, fog:0xd9b98c, fogFar:110, sun:0xfff0c0, sunI:1.15, amb:0.6, sunPos:[-28,30,-18],
+    groundKind:"grass", groundCss:"#9aa06b", cobbleCss:"#55534a", roofCol:0x5e5a4c, baseCol:0x57504a, litChance:0.3,
+    facades:[
+      { wall:"#cfc4a4", shutter:"#2e6b34", trim:"#e8e2cc", door:"#5e4028" },
+      { wall:"#b7ad8f", shutter:"#3f7a3a", trim:"#ded6ba", door:"#4e3420" },
+      { wall:"#c2b490", shutter:"#285e2c", trim:"#e2dcc4", door:"#68462c" }
     ],
-    colors:{ ruin:0x8a8578, stone:0x6f7a5e }
+    buildings:[
+      [-19,-19, 12,10, 10,0],[19,-19, 12,10, 8,1],[-20,3, 10,13, 12,2],[20,3, 10,13, 6,1],
+      [-18,20, 11,9, 9,2],[18,20, 11,9, 11,0],[-12,-24, 7,6, 7,1],[12,-24, 7,6, 8,2],
+      [-12,24, 7,6, 9,0],[12,24, 7,6, 7,1],[-26,-6, 7,8, 10,0],[26,-8, 7,9, 13,2]
+    ],
+    boxes:[
+      [0,-12, 12,3, 1.6,"ruin"],[-8,-6, 2,7, 1.1,"stone"],[8,-6, 2,7, 1.1,"stone"],[0,2, 5,5, 1.5,"ruin"],
+      [-7,9, 6,2, 1.2,"stone"],[7,9, 6,2, 1.2,"stone"],[0,16, 11,2, 1.6,"ruin"],[-14,-12, 2,6, 2.2,"stone"],
+      [14,-12, 2,6, 2.2,"stone"],[-4,-19, 3,3, 1.0,"stone"],[4,19, 3,3, 1.0,"stone"],[-22,12, 4,2, 1.1,"stone"],
+      [22,-14, 4,2, 1.1,"stone"]
+    ],
+    roads:[[0,0, 10,64],[0,0, 64,10],[-14,18, 16,12],[14,-18, 16,12]],
+    signs:[[0,3.4, Math.PI, "MID \u2192"],[0,-3.4, 0, "MID \u2192"],[-15.1,3, Math.PI/2, "\u2190 A"],[15.1,3, -Math.PI/2, "B \u2192"],[-19,-13.8, 0, "TEMPLE"],[19,-13.8, 0, "RUINS"]],
+    lamps:[[-6,-6],[6,6],[0,0]],
+    trees:[[-9,-15],[9,-15],[-26,-13],[24,15],[-8,16],[6,20],[27,-20],[-25,23],[7,-10],[-7,10],[-3,-19],[3,19]],
+    barrels:[], barriers:[[-4,4, 0],[5,-6, 1]],
+    colors:{ ruin:0x8a8578, stone:0x6f7a5e, crate:0x7a6a48 }
   },
   helios: {
-    name:"Helios Deck", size:34, sky:0x3a2a4a, fog:0x4a3550, fogFar:100, ground:0x2c2836, sun:0xffb37a, sunI:0.85, amb:0.5,
-    boxes:[
-      [0,-17, 22,3, 3.8,"panel"],[-17,-5, 3,13, 3.2,"panel"],[17,-5, 3,13, 3.2,"panel"],
-      [-9,3, 7,2, 1.4,"crate"],[9,3, 7,2, 1.4,"crate"],[0,13, 11,3, 3.8,"panel"],
-      [-19,14, 3,9, 2.6,"panel"],[19,14, 3,9, 2.6,"panel"],[0,-28, 9,2, 1.4,"crate"],
-      [-25,-22, 7,2, 2,"panel"],[25,-22, 7,2, 2,"panel"],[-6,-9, 4,4, 1.1,"crate"],
-      [6,-9, 4,4, 1.1,"crate"],[-13,25, 11,2, 2,"panel"],[13,25, 11,2, 2,"panel"],[0,1, 3,3, 2.6,"panel"]
+    name:"Helios Deck", size:34, sky:0xe58a63, fog:0xcf7a58, fogFar:125, sun:0xffc38a, sunI:1.2, amb:0.55, sunPos:[34,19,12],
+    groundKind:"sand", groundCss:"#d9ae84", cobbleCss:"#4a3f3d", roofCol:0x5a3a4a, baseCol:0x57504a, litChance:0.55,
+    facades:[
+      { wall:"#f0d3ac", shutter:"#274b5c", trim:"#fbeed6", door:"#4a2c1c" },
+      { wall:"#e8975f", shutter:"#1f3a4d", trim:"#f7e3c8", door:"#5e3018" },
+      { wall:"#e5bd93", shutter:"#2a5a6e", trim:"#f4e8d2", door:"#40220f" }
     ],
+    buildings:[
+      [-21,-21, 13,11, 14,0],[21,-21, 13,11, 17,1],[-22,3, 11,14, 11,2],[22,3, 11,14, 13,1],
+      [-20,22, 12,10, 10,1],[20,22, 12,10, 12,0],[-13,-27, 8,6, 9,2],[13,-27, 8,6, 10,0],
+      [-13,27, 8,6, 8,0],[13,27, 8,6, 9,2],[-29,-8, 7,9, 15,2],[29,-10, 7,10, 12,0]
+    ],
+    boxes:[
+      [0,-13, 15,2, 1.3,"crate"],[-9,-7, 2,7, 1.2,"crate"],[9,-7, 2,7, 1.2,"crate"],[0,0, 6,6, 1.8,"panel"],
+      [-8,8, 7,2, 1.3,"crate"],[8,8, 7,2, 1.3,"crate"],[0,15, 13,2, 1.3,"crate"],[-15,-14, 2,6, 2.4,"panel"],
+      [15,-14, 2,6, 2.4,"panel"],[-5,-20, 3,3, 1.2,"crate"],[5,20, 3,3, 1.2,"crate"],[-24,13, 4,2, 1.2,"crate"],
+      [24,13, 4,2, 1.2,"crate"]
+    ],
+    roads:[[0,0, 12,68],[0,0, 68,12],[0,21, 22,15],[0,-21, 22,15]],
+    signs:[[0,3.7, Math.PI, "MID \u2192"],[0,-3.7, 0, "MID \u2192"],[-16.4,3, Math.PI/2, "\u2190 A"],[16.4,3, -Math.PI/2, "B \u2192"],[-21,-15.3, 0, "HELIOS"],[21,-15.3, 0, "DOCK 7"]],
+    lamps:[[-6,-6],[6,6],[-6,14],[6,-14],[-14,0],[14,0],[0,-24],[0,24]],
+    trees:[], barrels:[[-7,-12],[8,14]], barriers:[[0,-6, 0],[-10,2, 1],[10,-2, 1]],
     colors:{ panel:0x4a4460, crate:0x7a5a8a }
   }
 };
+
 var curMapKey = "foundry";
+
+/* ---------------- Procedural textures (canvas, no image files) ---------------- */
+function texRand(seed){ var s = seed % 2147483647; if (s <= 0) s += 2147483646; return function(){ s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }
+function makeCanvasTex(w, h, draw, rx, ry){
+  var c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  var t = new THREE.CanvasTexture(c);
+  if (rx){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); }
+  t.anisotropy = 4;
+  return t;
+}
+function facadeTex(f, cols, rows, litChance, seed, withDoor){
+  var rnd = texRand(seed);
+  return makeCanvasTex(512, 512, function(x, W, H){
+    x.fillStyle = f.wall; x.fillRect(0, 0, W, H);
+    for (var i = 0; i < 2600; i++){ x.fillStyle = rnd() < 0.5 ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.05)"; x.fillRect(rnd() * W, rnd() * H, 2, 2); }
+    for (var g = 0; g < 7; g++){ x.fillStyle = "rgba(60,40,20,0.05)"; x.fillRect(rnd() * W, 0, 3 + rnd() * 8, H); }
+    x.fillStyle = "#57504a"; x.fillRect(0, H - 58, W, 58);
+    for (var b = 0; b < 300; b++){ x.fillStyle = rnd() < 0.5 ? "rgba(0,0,0,0.09)" : "rgba(255,255,255,0.06)"; x.fillRect(rnd() * W, H - 58 + rnd() * 58, 3, 2); }
+    x.fillStyle = "rgba(0,0,0,0.25)"; x.fillRect(0, H - 60, W, 3);
+    var mx = 34, top = 30, baseY = H - 78;
+    var cw = (W - mx * 2) / cols, ch = (baseY - top) / rows;
+    for (var r = 0; r < rows; r++) for (var col = 0; col < cols; col++){
+      if (withDoor && r === rows - 1 && col === Math.floor(cols / 2) && cols > 2) continue;
+      var wx = mx + col * cw + cw * 0.22, wy = top + r * ch + ch * 0.16, ww = cw * 0.56, wh = ch * 0.62;
+      var lit = rnd() < litChance;
+      x.fillStyle = f.shutter;
+      x.fillRect(wx - ww * 0.44, wy, ww * 0.34, wh); x.fillRect(wx + ww * 1.10, wy, ww * 0.34, wh);
+      x.fillStyle = "rgba(0,0,0,0.28)";
+      for (var s2 = 1; s2 < 5; s2++){ x.fillRect(wx - ww * 0.44, wy + wh * s2 / 5, ww * 0.34, 2); x.fillRect(wx + ww * 1.10, wy + wh * s2 / 5, ww * 0.34, 2); }
+      x.fillStyle = f.trim; x.fillRect(wx - 4, wy - 4, ww + 8, wh + 8);
+      if (lit){ var gr = x.createLinearGradient(0, wy, 0, wy + wh); gr.addColorStop(0, "#ffeeb0"); gr.addColorStop(1, "#ffb85e"); x.fillStyle = gr; }
+      else x.fillStyle = "#26313d";
+      x.fillRect(wx, wy, ww, wh);
+      if (!lit){ x.fillStyle = "rgba(255,255,255,0.13)"; x.fillRect(wx + 3, wy + 3, ww * 0.4, wh * 0.3); }
+      x.fillStyle = f.trim; x.fillRect(wx + ww / 2 - 2, wy, 4, wh); x.fillRect(wx, wy + wh / 2 - 2, ww, 4);
+      x.fillStyle = "rgba(0,0,0,0.22)"; x.fillRect(wx - 4, wy + wh + 4, ww + 8, 4);
+    }
+    if (withDoor){
+      var dw = 54, dh = 92, dx2 = W / 2 - dw / 2, dy2 = H - dh;
+      x.fillStyle = f.trim; x.fillRect(dx2 - 5, dy2 - 5, dw + 10, dh + 5);
+      x.fillStyle = f.door; x.fillRect(dx2, dy2, dw, dh);
+      x.strokeStyle = "rgba(0,0,0,0.35)"; x.lineWidth = 2;
+      x.strokeRect(dx2 + 7, dy2 + 8, dw - 14, dh * 0.36); x.strokeRect(dx2 + 7, dy2 + dh * 0.54, dw - 14, dh * 0.34);
+      x.fillStyle = "#ffd98a"; x.beginPath(); x.arc(dx2 + dw - 10, dy2 + dh * 0.55, 3, 0, 7); x.fill();
+    }
+  });
+}
+function groundTex(kind, baseCss, seed, rx){
+  var rnd = texRand(seed);
+  return makeCanvasTex(256, 256, function(x, W, H){
+    x.fillStyle = baseCss; x.fillRect(0, 0, W, H);
+    for (var i = 0; i < 2400; i++){ x.fillStyle = rnd() < 0.5 ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.06)"; x.fillRect(rnd() * W, rnd() * H, 2, 2); }
+    for (var p = 0; p < 12; p++){ x.fillStyle = "rgba(0,0,0,0.05)"; x.beginPath(); x.ellipse(rnd() * W, rnd() * H, 18 + rnd() * 30, 12 + rnd() * 20, rnd() * 3, 0, 7); x.fill(); }
+    if (kind === "grass"){
+      for (var g2 = 0; g2 < 700; g2++){ x.strokeStyle = rnd() < 0.5 ? "rgba(46,90,40,0.35)" : "rgba(120,150,70,0.3)"; var gx = rnd() * W, gy = rnd() * H; x.beginPath(); x.moveTo(gx, gy); x.lineTo(gx + rnd() * 3 - 1.5, gy - 3 - rnd() * 4); x.stroke(); }
+    }
+  }, rx, rx);
+}
+function cobbleTex(baseCss, seed, rx, ry){
+  var rnd = texRand(seed);
+  return makeCanvasTex(256, 256, function(x, W, H){
+    x.fillStyle = baseCss; x.fillRect(0, 0, W, H);
+    for (var i = 0; i < 130; i++){
+      var v = 92 + Math.floor(rnd() * 66);
+      x.fillStyle = "rgb(" + v + "," + (v - 7) + "," + (v - 16) + ")";
+      x.beginPath(); x.ellipse(rnd() * W, rnd() * H, 8 + rnd() * 12, 6 + rnd() * 8, rnd() * 3, 0, 7); x.fill();
+      x.strokeStyle = "rgba(0,0,0,0.3)"; x.stroke();
+    }
+    for (var s3 = 0; s3 < 500; s3++){ x.fillStyle = "rgba(255,255,255,0.05)"; x.fillRect(rnd() * W, rnd() * H, 2, 2); }
+  }, rx, ry);
+}
+function woodTex(){
+  var rnd = texRand(42);
+  return makeCanvasTex(256, 256, function(x, W, H){
+    x.fillStyle = "#8a6a42"; x.fillRect(0, 0, W, H);
+    for (var i = 0; i < 900; i++){ x.fillStyle = rnd() < 0.5 ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.05)"; x.fillRect(rnd() * W, rnd() * H, 3, 1); }
+    x.fillStyle = "rgba(40,24,10,0.55)";
+    for (var p = 1; p < 4; p++) x.fillRect(0, p * 64 - 2, W, 4);
+    x.save(); x.translate(W / 2, H / 2); x.rotate(0.6); x.fillRect(-W, -13, W * 2, 26); x.restore();
+    x.strokeStyle = "rgba(40,24,10,0.8)"; x.lineWidth = 10; x.strokeRect(0, 0, W, H);
+  });
+}
+function barrierTex(){
+  return makeCanvasTex(256, 128, function(x, W, H){
+    x.fillStyle = "#e8e2d8"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#e86a2a";
+    for (var i = -1; i < 5; i++){ x.save(); x.translate(i * 64, 0); x.rotate(0.5); x.fillRect(0, -40, 30, H + 80); x.restore(); }
+    x.fillStyle = "rgba(0,0,0,0.25)"; x.fillRect(0, H - 10, W, 10);
+  });
+}
+function signTex(text){
+  return makeCanvasTex(512, 128, function(x, W, H){
+    x.fillStyle = "#10151d"; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "rgba(255,255,255,0.35)"; x.lineWidth = 4; x.strokeRect(4, 4, W - 8, H - 8);
+    x.fillStyle = "#2dd4bf"; x.fillRect(28, H - 22, 60, 6);
+    x.fillStyle = "#ffffff"; x.font = "800 56px 'Space Grotesk', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(text, W / 2, H / 2 + 2);
+  });
+}
 
 function buildMap(key){
   curMapKey = key;
@@ -791,52 +1016,167 @@ function buildMap(key){
   if (mapGroup){ scene.remove(mapGroup); }
   mapGroup = new THREE.Group(); colliders = []; wallMeshes = [];
   scene.background = new THREE.Color(def.sky);
-  scene.fog = new THREE.Fog(def.fog, 18, def.fogFar);
+  scene.fog = new THREE.Fog(def.fog, 22, def.fogFar);
+  var shadows = QUALITY !== "low";
 
-  var hemi = new THREE.HemisphereLight(0xffffff, 0x33404a, def.amb);
+  var hemi = new THREE.HemisphereLight(0xfff2dd, 0x5a4632, def.amb);
   mapGroup.add(hemi);
   var sun = new THREE.DirectionalLight(def.sun, def.sunI);
-  sun.position.set(28, 42, 18);
-  if (QUALITY === "high"){ sun.castShadow = true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-42; sun.shadow.camera.right=42; sun.shadow.camera.top=42; sun.shadow.camera.bottom=-42; }
+  sun.position.set(def.sunPos[0], def.sunPos[1], def.sunPos[2]);
+  if (shadows){
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(QUALITY === "high" ? 2048 : 1024, QUALITY === "high" ? 2048 : 1024);
+    var sc = def.size + 10;
+    sun.shadow.camera.left = -sc; sun.shadow.camera.right = sc; sun.shadow.camera.top = sc; sun.shadow.camera.bottom = -sc;
+    sun.shadow.camera.far = 140; sun.shadow.bias = -0.0006;
+  }
   mapGroup.add(sun);
+  mapGroup.add(new THREE.AmbientLight(0xffd9b0, 0.14));
 
   var ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(def.size*2+30, def.size*2+30),
-    new THREE.MeshLambertMaterial({ color: def.ground })
+    new THREE.PlaneGeometry(def.size * 2 + 46, def.size * 2 + 46),
+    new THREE.MeshLambertMaterial({ map: groundTex(def.groundKind, def.groundCss, 1234, Math.round(def.size / 2)) })
   );
-  ground.rotation.x = -Math.PI/2; ground.receiveShadow = QUALITY === "high";
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = shadows;
   mapGroup.add(ground);
 
-  // grid lines on ground for depth
-  var grid = new THREE.GridHelper(def.size*2, def.size, 0x000000, 0x000000);
-  grid.material.transparent = true; grid.material.opacity = 0.12; grid.position.y = 0.02;
-  mapGroup.add(grid);
-
-  function addBox(x, z, w, d, h, color, edge){
-    var m = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h, d),
-      new THREE.MeshLambertMaterial({ color: color })
+  def.roads.forEach(function(r, ri){
+    var road = new THREE.Mesh(
+      new THREE.PlaneGeometry(r[2], r[3]),
+      new THREE.MeshLambertMaterial({ map: cobbleTex(def.cobbleCss, 555 + ri * 17, Math.max(1, Math.round(r[2] / 4.5)), Math.max(1, Math.round(r[3] / 4.5))) })
     );
-    m.position.set(x, h/2, z);
-    m.castShadow = QUALITY === "high"; m.receiveShadow = QUALITY === "high";
+    road.rotation.x = -Math.PI / 2; road.position.set(r[0], 0.02 + ri * 0.0015, r[1]); road.receiveShadow = shadows;
+    mapGroup.add(road);
+  });
+
+  var crateMat = new THREE.MeshLambertMaterial({ map: woodTex() });
+  var barrierMat = new THREE.MeshLambertMaterial({ map: barrierTex() });
+  function addBox(x, z, w, d, h, color, matOverride){
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matOverride || new THREE.MeshLambertMaterial({ color: color }));
+    m.position.set(x, h / 2, z);
+    m.castShadow = shadows; m.receiveShadow = shadows;
     mapGroup.add(m); wallMeshes.push(m);
-    colliders.push({ minX:x-w/2, maxX:x+w/2, minZ:z-d/2, maxZ:z+d/2, h:h });
-    if (edge){
-      var e = new THREE.LineSegments(
-        new THREE.EdgesGeometry(m.geometry),
-        new THREE.LineBasicMaterial({ color: 0x27e0c8, transparent:true, opacity:0.5 })
-      );
-      e.position.copy(m.position); mapGroup.add(e);
-    }
+    colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, h: h });
     return m;
   }
   def.boxes.forEach(function(b){
-    addBox(b[0], b[1], b[2], b[3], b[4], def.colors[b[5]] || 0x888888, key === "helios");
+    addBox(b[0], b[1], b[2], b[3], b[4], def.colors[b[5]] || 0x888888, b[5] === "crate" ? crateMat : null);
   });
-  // perimeter walls
-  var s = def.size, pw = 0x565e66;
-  addBox(0, -s-1, s*2+4, 2, 4.5, pw); addBox(0, s+1, s*2+4, 2, 4.5, pw);
-  addBox(-s-1, 0, 2, s*2+4, 4.5, pw); addBox(s+1, 0, 2, s*2+4, 4.5, pw);
+  (def.barriers || []).forEach(function(b){
+    if (b[2]) addBox(b[0], b[1], 0.4, 2.2, 0.9, 0xffffff, barrierMat);
+    else addBox(b[0], b[1], 2.2, 0.4, 0.9, 0xffffff, barrierMat);
+  });
+  (def.barrels || []).forEach(function(b){
+    var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.15, 12), new THREE.MeshLambertMaterial({ color: 0x8a4a34 }));
+    barrel.position.set(b[0], 0.58, b[1]); barrel.castShadow = shadows; barrel.receiveShadow = shadows;
+    mapGroup.add(barrel); wallMeshes.push(barrel);
+    colliders.push({ minX: b[0] - 0.55, maxX: b[0] + 0.55, minZ: b[1] - 0.55, maxZ: b[1] + 0.55, h: 1.15 });
+    var band = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.57, 0.12, 12), new THREE.MeshLambertMaterial({ color: 0x3a3f45 }));
+    band.position.set(b[0], 0.85, b[1]); mapGroup.add(band);
+  });
+
+  var roofMat = new THREE.MeshLambertMaterial({ color: def.roofCol });
+  def.buildings.forEach(function(b, idx){
+    var bx = b[0], bz = b[1], w = b[2], dep = b[3], h = b[4], f = def.facades[b[5] % def.facades.length];
+    var cols = clamp(Math.round(w / 2.9), 2, 5), rows = clamp(Math.round((h - 1.5) / 2.9), 2, 5);
+    var faceMat = new THREE.MeshLambertMaterial({ map: facadeTex(f, cols, rows, def.litChance, 1000 + idx * 37, true) });
+    var sideMat = new THREE.MeshLambertMaterial({ map: facadeTex(f, clamp(Math.round(dep / 2.9), 2, 4), rows, def.litChance, 2000 + idx * 53, false) });
+    var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, dep), [sideMat, sideMat, roofMat, roofMat, faceMat, faceMat]);
+    mesh.position.set(bx, h / 2, bz);
+    mesh.castShadow = shadows; mesh.receiveShadow = shadows;
+    mapGroup.add(mesh); wallMeshes.push(mesh);
+    colliders.push({ minX: bx - w / 2, maxX: bx + w / 2, minZ: bz - dep / 2, maxZ: bz + dep / 2, h: h });
+    var parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.45, dep + 0.6), roofMat);
+    parapet.position.set(bx, h + 0.22, bz); parapet.castShadow = shadows;
+    mapGroup.add(parapet);
+    // real front door with frame + step (on the +z face, matching the painted door)
+    var frame = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.5, 0.08), new THREE.MeshLambertMaterial({ color: 0xf4e8d2 }));
+    frame.position.set(bx, 1.25, bz + dep / 2 + 0.03); mapGroup.add(frame);
+    var door = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.3, 0.1), new THREE.MeshLambertMaterial({ color: parseInt(f.door.slice(1), 16) }));
+    door.position.set(bx, 1.15, bz + dep / 2 + 0.05); mapGroup.add(door);
+    var step = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.18, 0.55), new THREE.MeshLambertMaterial({ color: def.baseCol }));
+    step.position.set(bx, 0.09, bz + dep / 2 + 0.3); mapGroup.add(step);
+    if (idx % 3 === 0){
+      var awn = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.08, 0.95), new THREE.MeshLambertMaterial({ color: parseInt(f.shutter.slice(1), 16) }));
+      awn.position.set(bx, 2.72, bz + dep / 2 + 0.45); awn.rotation.x = -0.32;
+      mapGroup.add(awn);
+    }
+    if (idx % 2 === 0){
+      var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, h, 8), new THREE.MeshLambertMaterial({ color: 0x3a3f45 }));
+      pipe.position.set(bx + w / 2 + 0.13, h / 2, bz + dep / 2 - 0.4);
+      mapGroup.add(pipe);
+    }
+    if (idx % 4 === 1){
+      var ac = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.7, 0.9), new THREE.MeshLambertMaterial({ color: 0x9aa0a6 }));
+      ac.position.set(bx + w / 4, h + 0.8, bz);
+      mapGroup.add(ac);
+    }
+  });
+
+  (def.signs || []).forEach(function(sg){
+    var wpx = 2.7 + sg[3].length * 0.52;
+    var grp = new THREE.Group();
+    var board = new THREE.Mesh(new THREE.BoxGeometry(wpx + 0.12, 1.14, 0.09), new THREE.MeshLambertMaterial({ color: 0x10151d }));
+    var face = new THREE.Mesh(new THREE.PlaneGeometry(wpx, 1.02), new THREE.MeshBasicMaterial({ map: signTex(sg[3]) }));
+    face.position.z = 0.055;
+    grp.add(board); grp.add(face);
+    grp.position.set(sg[0], 3.05, sg[1]); grp.rotation.y = sg[2];
+    mapGroup.add(grp);
+  });
+
+  var lampHeadMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 });
+  var lampPoleMat = new THREE.MeshLambertMaterial({ color: 0x2c3138 });
+  (def.lamps || []).forEach(function(lp, li){
+    var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.4, 8), lampPoleMat);
+    pole.position.set(lp[0], 1.7, lp[1]); pole.castShadow = shadows;
+    mapGroup.add(pole);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), lampHeadMat);
+    head.position.set(lp[0], 3.5, lp[1]);
+    mapGroup.add(head);
+    colliders.push({ minX: lp[0] - 0.16, maxX: lp[0] + 0.16, minZ: lp[1] - 0.16, maxZ: lp[1] + 0.16, h: 3.4 });
+    if (li < 2){
+      var pl = new THREE.PointLight(0xffb36b, 0.95, 17);
+      pl.position.set(lp[0], 3.3, lp[1]);
+      mapGroup.add(pl);
+    }
+  });
+
+  var trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4a2f });
+  var leafMats = [0x4a7a34, 0x5d8a3c, 0x3f6b2e].map(function(c){ return new THREE.MeshLambertMaterial({ color: c }); });
+  (def.trees || []).forEach(function(tp, ti){
+    var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 1.7, 8), trunkMat);
+    trunk.position.set(tp[0], 0.85, tp[1]); trunk.castShadow = shadows;
+    mapGroup.add(trunk);
+    for (var li2 = 0; li2 < 3; li2++){
+      var leaf = new THREE.Mesh(new THREE.SphereGeometry(1.25 + (ti % 3) * 0.2 + li2 * 0.22, 10, 8), leafMats[(ti + li2) % 3]);
+      leaf.position.set(tp[0] + (li2 - 1) * 0.65, 2.5 + li2 * 0.5, tp[1] + ((li2 % 2) ? 0.5 : -0.4));
+      leaf.castShadow = shadows;
+      mapGroup.add(leaf);
+    }
+    colliders.push({ minX: tp[0] - 0.3, maxX: tp[0] + 0.3, minZ: tp[1] - 0.3, maxZ: tp[1] + 0.3, h: 2 });
+  });
+
+  // distant skyline silhouettes for depth beyond the walls
+  var skyRnd = texRand(99);
+  var skyTexA = facadeTex({ wall:"#8a6a58", shutter:"#3a4a4a", trim:"#cbb59a", door:"#4a3226" }, 4, 5, 0.5, 777, false);
+  var skyMat = new THREE.MeshLambertMaterial({ map: skyTexA, color: 0xa89078 });
+  var skyRoof = new THREE.MeshLambertMaterial({ color: 0x4a3a34 });
+  for (var si = 0; si < 16; si++){
+    var ang = si / 16 * Math.PI * 2 + skyRnd() * 0.2;
+    var rad = def.size + 16 + skyRnd() * 12;
+    var bw = 9 + skyRnd() * 7, bh = 10 + skyRnd() * 13, bd = 9;
+    var sk = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), [skyMat, skyMat, skyRoof, skyRoof, skyMat, skyMat]);
+    sk.position.set(Math.cos(ang) * rad, bh / 2 - 0.5, Math.sin(ang) * rad);
+    sk.lookAt(0, bh / 2 - 0.5, 0);
+    mapGroup.add(sk);
+  }
+
+  // low stone perimeter walls (the arena edge, like a town square)
+  var s = def.size;
+  addBox(0, -s - 1, s * 2 + 4, 1.6, 1.15, def.baseCol);
+  addBox(0, s + 1, s * 2 + 4, 1.6, 1.15, def.baseCol);
+  addBox(-s - 1, 0, 1.6, s * 2 + 4, 1.15, def.baseCol);
+  addBox(s + 1, 0, 1.6, s * 2 + 4, 1.15, def.baseCol);
   scene.add(mapGroup);
 }
 
@@ -879,7 +1219,8 @@ var WEAPONS = [
 /* ---------------- Rubies, account & shop ---------------- */
 var GOOGLE_CLIENT_ID = "698731009376-f956e2nail5j8qb4v65hscr8jqn9kjvp.apps.googleusercontent.com"; /* Nova Breach · project nova-breach-516805 · real Google Identity Services sign-in */
 var ACCOUNT = { signedIn:false, name:"", email:"", bonusClaimed:false };
-var WALLET = { rubies:0, earned:0, matchEarned:0 };
+var WALLET = { rubies:0, earned:0, matchEarned:0, lost:0, matchLost:0 };
+var DEATH_RUBY_COST = 10;
 var OWNED_WEAPONS = { 0:true, 1:true, 2:true };
 var GEAR = { armor:false, regen:false, dash:false, mags:false, bounty:false };
 var SHOP_WEAPONS = [
@@ -901,6 +1242,11 @@ function addRubies(n, silent){
   WALLET.rubies += n; WALLET.earned += n; WALLET.matchEarned += n;
   updateWalletUI();
   if (!silent && G.playing) announce("+" + n + " RUBIES");
+}
+function loseRubies(n){
+  var lost = Math.min(WALLET.rubies, n);
+  if (lost > 0){ WALLET.rubies -= lost; WALLET.lost += lost; WALLET.matchLost += lost; updateWalletUI(); }
+  return lost;
 }
 function updateWalletUI(){
   ["lobby-ruby-num","lobby-ruby-num2","shop-ruby-num","hud-ruby-num"].forEach(function(id){
@@ -1036,12 +1382,12 @@ var G = {
   playing:false, paused:false, mode:"team", diff:"normal",
   state:"lobby",            // freeze | live | roundEnd | matchEnd
   round:1, scoreBlue:0, scoreRed:0, roundTimer:90, stateT:0,
-  bots:[], feed:[]
+  bots:[], feed:[], intelBlue:null, intelRed:null
 };
 var DIFFS = {
-  easy:   { react:620, err:0.085, dmg:9,  speed:3.1, hp:80 },
-  normal: { react:380, err:0.05,  dmg:13, speed:3.7, hp:100 },
-  hard:   { react:210, err:0.026, dmg:18, speed:4.3, hp:115 }
+  easy:   { react:430, acc:0.42, head:0.06, dmg:10, speed:3.6, hp:90,  burst:3 },
+  normal: { react:250, acc:0.56, head:0.10, dmg:14, speed:4.2, hp:110, burst:4 },
+  hard:   { react:150, acc:0.69, head:0.16, dmg:19, speed:4.9, hp:130, burst:5 }
 };
 var BOT_NAMES_RED  = ["Juno","Koda","Rook","Sable","Talon"];
 var BOT_NAMES_BLUE = ["Atlas","Bree","Cinder"];
@@ -1144,9 +1490,15 @@ function makeBot(name, team, isFFA){
   var bot = {
     name:name, team:team, mesh:grp, bodyMesh:body, headMesh:head, hpFg:hpFg,
     pos:grp.position, hp:d.hp, maxHp:d.hp, alive:true, isBot:true,
-    kills:0, deaths:0, shots:0, hits:0, hs:0,
-    target:null, wander:null, fireCd:rand(400,900), burst:0, respawnT:0, lastSeen:0, strafeDir:1, strafeT:0, seenPos:null
+    kills:0, deaths:0, shots:0, hits:0, hs:0, streak:0, bestStreak:0,
+    target:null, wander:null, fireCd:rand(300,700), burst:0, burstLeft:0, respawnT:0, lastSeen:99, strafeDir:1, strafeT:0, seenPos:null,
+    lastHurt:0, threatPos:null, dodgeT:0, reactT:0, hadSeen:false, wp:null, stuckX:0, stuckZ:0, stuckT:0, sidestepT:0,
+    role:"", skill:1, prefRange:11
   };
+  var roleNames = ["Rusher", "Flanker", "Anchor", "Sharpshooter"];
+  bot.role = roleNames[Math.abs(name.charCodeAt(0) + name.length * 3) % roleNames.length];
+  bot.skill = rand(0.9, 1.18);
+  bot.prefRange = bot.role === "Rusher" ? 6 : bot.role === "Flanker" ? 9 : bot.role === "Anchor" ? 14 : 20;
   body.userData.bot = bot; body.userData.part = "body";
   head.userData.bot = bot; head.userData.part = "head";
   return bot;
@@ -1157,7 +1509,7 @@ function placeBot(bot, idx){
   bot.pos.set(p.x + rand(-1.5,1.5), 0, p.z + rand(-1.5,1.5));
   collide(bot.pos, 0.5);
   bot.hp = bot.maxHp; bot.alive = true; bot.mesh.visible = true;
-  bot.target = null; bot.wander = null;
+  bot.target = null; bot.wander = null; bot.streak = 0; bot.burstLeft = 0; bot.reactT = 0; bot.hadSeen = false; bot.wp = null; bot.threatPos = null;
   updateBotBar(bot);
 }
 function updateBotBar(bot){
@@ -1253,22 +1605,26 @@ function damagePlayer(amount, fromPos){
 function onPlayerDeath(killer){
   player.alive = false; player.deaths++; player.streak = 0;
   var killerName = killer && killer.name ? killer.name : "Unknown";
-  if (killer && killer.isBot){ killer.kills++; }
+  if (killer && killer.isBot){ killer.kills++; killer.streak = (killer.streak || 0) + 1; killer.bestStreak = Math.max(killer.bestStreak || 0, killer.streak); }
   killFeed(killerName, killer ? killer.team : "red", player.name, player.team, false);
+  var lost = loseRubies(DEATH_RUBY_COST);
   if (G.mode === "ffa"){
     player.respawnT = 2.2;
-    banner("ELIMINATED", "Respawning…", 1500);
+    banner("ELIMINATED", lost > 0 ? ("-" + lost + " RUBIES · Respawning...") : "Respawning...", 1700);
   } else {
-    banner("ELIMINATED", "Your team fights on — next round soon", 3200);
+    banner("ELIMINATED", lost > 0 ? ("-" + lost + " RUBIES · Your team fights on") : "Your team fights on · next round soon", 3200);
   }
   checkRoundEnd();
 }
+
 function damageBot(bot, dmg, isHead, attacker){
   if (!bot.alive) return;
-  bot.hp -= dmg;
+  bot.hp -= dmg; bot.lastHurt = performance.now();
+  if (attacker && attacker.pos){ bot.threatPos = attacker.pos.clone(); bot.seenPos = attacker.pos.clone(); bot.lastSeen = 0; bot.dodgeT = 0.5; bot.strafeDir = Math.random() < 0.5 ? -1 : 1; }
+  if (attacker && attacker.isBot){ attacker.hits++; if (isHead) attacker.hs++; }
   updateBotBar(bot);
   if (bot.hp <= 0){
-    bot.alive = false; bot.deaths++; bot.mesh.visible = false;
+    bot.alive = false; bot.deaths++; bot.streak = 0; bot.mesh.visible = false;
     if (attacker === player){
       player.kills++; player.streak++; player.bestStreak = Math.max(player.bestStreak, player.streak);
       if (isHead) player.hs++;
@@ -1280,7 +1636,7 @@ function damageBot(bot, dmg, isHead, attacker){
       else if (player.streak === 3) announce("TRIPLE KILL");
       else if (player.streak >= 4) announce("RAMPAGE ×" + player.streak);
       else if (isHead) announce("HEADSHOT");
-    } else if (attacker && attacker.isBot){ attacker.kills++; }
+    } else if (attacker && attacker.isBot){ attacker.kills++; attacker.streak = (attacker.streak || 0) + 1; attacker.bestStreak = Math.max(attacker.bestStreak || 0, attacker.streak); }
     killFeed(attacker ? attacker.name : "?", attacker ? attacker.team : "red", bot.name, bot.team, isHead);
     if (G.mode === "ffa") bot.respawnT = 2.4;
     checkRoundEnd();
@@ -1368,69 +1724,114 @@ function botEnemies(bot){
 }
 function updateBot(bot, dt){
   if (!bot.alive){
-    if (G.mode === "ffa"){ bot.respawnT -= dt; if (bot.respawnT <= 0){ var idx = G.bots.indexOf(bot); placeBot(bot, idx + Math.floor(rand(0,3))); } }
+    if (G.mode === "ffa"){ bot.respawnT -= dt; if (bot.respawnT <= 0){ var idx0 = G.bots.indexOf(bot); placeBot(bot, idx0 + Math.floor(rand(0,3))); } }
     return;
   }
   var d = DIFFS[G.diff];
+  var now = performance.now();
+  var skill = bot.skill || 1;
+  // Elites recover like the player: back off for 5s and health returns
+  if (bot.hp < bot.maxHp && now - (bot.lastHurt || 0) > 5000){ bot.hp = Math.min(bot.maxHp, bot.hp + 16 * dt); updateBotBar(bot); }
+  // Perception: score every enemy by distance, weakness and threat
   var enemies = botEnemies(bot);
-  var best = null, bestDist = 1e9;
+  var seen = null, seenDist = 1e9, bestScore = -1e9;
   enemies.forEach(function(e){
     var dist = bot.pos.distanceTo(e.pos);
-    if (dist < bestDist){ bestDist = dist; best = e; }
+    if (dist >= 52) return;
+    if (losBlocked(bot.pos.x, bot.pos.z, e.pos.x, e.pos.z)) return;
+    var hp = e.isPlayer ? player.hp : (e.ref.hp || 100);
+    var score = 60 - dist + (100 - hp) * 0.25 + (e.isPlayer ? 6 : 0);
+    if (score > bestScore){ bestScore = score; seen = e; seenDist = dist; }
   });
-  var canSee = false;
-  if (best && bestDist < 46){
-    canSee = !losBlocked(bot.pos.x, bot.pos.z, best.pos.x, best.pos.z);
-    if (canSee){ bot.seenPos = best.pos.clone(); bot.lastSeen = 0; }
+  var canSee = !!seen;
+  if (canSee){
+    if (!bot.hadSeen) bot.reactT = d.react * (0.7 + Math.random() * 0.6) / skill;
+    bot.hadSeen = true;
+    bot.seenPos = seen.pos.clone(); bot.lastSeen = 0;
+    if (G.mode === "team"){ if (bot.team === "blue") G.intelBlue = { pos: seen.pos.clone(), t: now, ref: seen.ref }; else G.intelRed = { pos: seen.pos.clone(), t: now, ref: seen.ref }; }
+  } else {
+    bot.hadSeen = false;
+    if (G.mode === "team"){
+      var intel = bot.team === "blue" ? G.intelBlue : G.intelRed;
+      if (intel && now - intel.t < 3500 && intel.ref !== bot){ bot.seenPos = intel.pos.clone(); if (bot.lastSeen > 1.2) bot.lastSeen = 1.2; }
+    }
   }
   bot.lastSeen += dt;
-  var moveTarget = null, wantDist = 0;
-  if (canSee && best){ moveTarget = best.pos; wantDist = best.ref === player || best.isPlayer ? 11 : 10; }
-  else if (bot.seenPos && bot.lastSeen < 2.5){ moveTarget = bot.seenPos; wantDist = 2; }
-  else {
-    if (!bot.wander || bot.pos.distanceTo(bot.wander) < 2.5){
-      var s = MAPS[curMapKey].size - 5;
-      bot.wander = new THREE.Vector3(rand(-s, s), 0, rand(-s, s));
+  if (bot.reactT > 0) bot.reactT -= dt * 1000;
+  var threat = (bot.threatPos && now - (bot.lastHurt || 0) < 1200) ? bot.threatPos : null;
+  // Decide where to go
+  var moveTarget = null, wantDist = 0, combat = false;
+  var lowHp = bot.hp < bot.maxHp * 0.32;
+  if (canSee && seen){
+    combat = true; moveTarget = seen.pos; wantDist = bot.prefRange || 11;
+    if (lowHp) wantDist = 21;
+    else if ((seen.isPlayer ? player.hp : (seen.ref.hp || 100)) < 35) wantDist = Math.max(4, wantDist - 5);
+  } else if (threat){
+    moveTarget = threat; wantDist = 12; combat = true;
+  } else if (bot.seenPos && bot.lastSeen < 3.5){
+    moveTarget = bot.seenPos; wantDist = 3;
+  } else {
+    if (!bot.wp || bot.pos.distanceTo(bot.wp) < 3){
+      var pts = [[0,0],[0,-16],[0,16],[-16,0],[16,0],[-16,-16],[16,16],[-16,16],[16,-16],[0,-25],[0,25],[-24,6],[24,-6],[-8,-8],[8,8]];
+      var s2 = MAPS[curMapKey].size - 5;
+      var cand = pts[Math.floor(Math.random() * pts.length)];
+      bot.wp = new THREE.Vector3(clamp(cand[0] + rand(-4, 4), -s2, s2), 0, clamp(cand[1] + rand(-4, 4), -s2, s2));
     }
-    moveTarget = bot.wander; wantDist = 0;
+    moveTarget = bot.wp; wantDist = 0;
   }
-  // movement
+  // Movement: strafing, dodge bursts, backpedalling, anti-stuck sidesteps
   var dx = moveTarget.x - bot.pos.x, dz = moveTarget.z - bot.pos.z;
   var len = Math.hypot(dx, dz) || 1;
-  var speed = d.speed * (canSee ? 0.85 : 1);
+  var speed = d.speed * skill * (combat ? 0.92 : 1.05);
+  if (lowHp && combat) speed *= 1.08;
   bot.strafeT -= dt;
-  if (bot.strafeT <= 0){ bot.strafeT = rand(0.5, 1.3); bot.strafeDir = Math.random() < 0.5 ? -1 : 1; }
+  if (bot.strafeT <= 0){ bot.strafeT = rand(0.35, 0.9); bot.strafeDir = Math.random() < 0.5 ? -1 : 1; }
   var mx = 0, mz = 0;
-  if (len > wantDist){ mx = dx/len; mz = dz/len; }
-  if (canSee){ // strafe while fighting
-    mx += (-dz/len) * bot.strafeDir * 0.65; mz += (dx/len) * bot.strafeDir * 0.65;
-    var ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml;
+  if (len > wantDist + 0.4){ mx = dx / len; mz = dz / len; }
+  else if (combat && len < wantDist - 3){ mx = -dx / len; mz = -dz / len; }
+  if (combat){
+    var strafeAmt = bot.dodgeT > 0 ? 1.2 : 0.8;
+    mx += (-dz / len) * bot.strafeDir * strafeAmt; mz += (dx / len) * bot.strafeDir * strafeAmt;
+    var ml2 = Math.hypot(mx, mz) || 1; mx /= ml2; mz /= ml2;
   }
+  if (bot.dodgeT > 0) bot.dodgeT -= dt;
+  bot.stuckT = (bot.stuckT || 0) + dt;
+  if (bot.stuckT > 0.8){
+    var moved = Math.hypot(bot.pos.x - (bot.stuckX || 0), bot.pos.z - (bot.stuckZ || 0));
+    if (moved < 0.35 && len > 3){ bot.sidestepT = 0.55; bot.strafeDir = Math.random() < 0.5 ? -1 : 1; }
+    bot.stuckX = bot.pos.x; bot.stuckZ = bot.pos.z; bot.stuckT = 0;
+  }
+  if (bot.sidestepT > 0){ bot.sidestepT -= dt; mx = (-dz / len) * bot.strafeDir; mz = (dx / len) * bot.strafeDir; }
   bot.pos.x += mx * speed * dt; bot.pos.z += mz * speed * dt;
   collide(bot.pos, 0.5);
-  // face movement or target
-  var face = canSee && best ? best.pos : moveTarget;
+  var face = (combat && seen) ? seen.pos : (threat || moveTarget);
   bot.mesh.rotation.y = Math.atan2(face.x - bot.pos.x, face.z - bot.pos.z) + Math.PI;
-  bot.mesh.position.y = Math.abs(Math.sin(performance.now() * 0.011 + bot.pos.x)) * (len > wantDist + 0.5 ? 0.05 : 0);
-  // shooting
+  bot.mesh.position.y = Math.abs(Math.sin(performance.now() * 0.011 + bot.pos.x)) * ((mx || mz) ? 0.05 : 0);
+  // Shooting: reaction gate, controlled bursts, predictive aim, headshots, range falloff
   bot.fireCd -= dt * 1000;
-  if (canSee && best && bot.fireCd <= 0){
-    bot.fireCd = d.react + rand(0, 260);
-    bot.burst = 3;
+  if (canSee && seen && bot.reactT <= 0 && bot.fireCd <= 0 && (bot.burstLeft || 0) <= 0){
+    bot.burstLeft = d.burst + (Math.random() < 0.3 ? 1 : 0);
+    bot.fireCd = 60;
   }
-  if (bot.burst > 0 && canSee && best){
-    bot.burst--;
-    bot.shots++;
-    var from = bot.pos.clone(); from.y = 1.35;
-    var to = best.pos.clone(); to.y = best.isPlayer ? 1.55 : 1.15;
-    spawnTracer(from, to, bot.team === "blue" ? 0x6fc2ff : 0xff7a5c);
-    noiseBurst(0.06, 0.10, 2200);
-    var hitChance = clamp(0.62 - bestDist * 0.008, 0.16, 0.6);
-    if (Math.random() < hitChance){
-      if (best.isPlayer){ damagePlayer(d.dmg, bot); }
-      else { best.ref.hits = best.ref.hits; damageBot(best.ref, d.dmg + rand(-3, 4), false, bot); }
+  if ((bot.burstLeft || 0) > 0){
+    if (!canSee || !seen){ bot.burstLeft = 0; }
+    else if (bot.fireCd <= 0){
+      bot.burstLeft--; bot.shots++;
+      var from = bot.pos.clone(); from.y = 1.35;
+      var to = seen.pos.clone(); to.y = seen.isPlayer ? 1.5 : 1.15;
+      if (seen.isPlayer && player.vel){ to.x += player.vel.x * seenDist * 0.012; to.z += player.vel.z * seenDist * 0.012; }
+      spawnTracer(from, to, bot.team === "blue" ? 0x6fc2ff : (G.mode === "team" ? 0xff7a5c : 0xffc46b));
+      noiseBurst(0.06, 0.10, 2200);
+      var targetSpeed = (seen.isPlayer && player.vel) ? Math.hypot(player.vel.x, player.vel.z) : 3;
+      var hitChance = clamp(d.acc - seenDist * 0.006 - targetSpeed * 0.012 + (skill - 1) * 0.2, 0.08, 0.88);
+      if (Math.random() < hitChance){
+        var isHead = Math.random() < d.head;
+        var dmg = d.dmg * (isHead ? 1.9 : 1) * clamp(1.15 - seenDist * 0.006, 0.7, 1.15);
+        if (seen.isPlayer){ bot.hits++; if (isHead) bot.hs++; damagePlayer(Math.round(dmg), bot); }
+        else { damageBot(seen.ref, Math.round(dmg + rand(-3, 4)), isHead, bot); }
+      }
+      bot.fireCd = bot.burstLeft > 0 ? 92 : (d.react * (0.55 + Math.random() * 0.5) / skill);
     }
-    if (bot.burst > 0) bot.fireCd = Math.min(bot.fireCd, 95);
   }
 }
 
@@ -1506,11 +1907,14 @@ function endMatch(playerWon, winnerName){
   $("me-mvp").textContent = "Match MVP: " + mvp + " · Your best streak: " + player.bestStreak;
   var matchBonus = (playerWon ? 50 : 0) + 10;
   WALLET.rubies += matchBonus; WALLET.earned += matchBonus;
-  $("me-rubies").textContent = "♦ +" + (WALLET.matchEarned + matchBonus) + " rubies this match · Balance: " + WALLET.rubies + " — spend them in the Ruby Shop";
+  var netRubies = WALLET.matchEarned + matchBonus - WALLET.matchLost;
+  $("me-rubies").textContent = "♦ " + (netRubies >= 0 ? "+" : "-") + Math.abs(netRubies) + " rubies this match (earned " + (WALLET.matchEarned + matchBonus) + " · lost " + WALLET.matchLost + " to deaths) · Balance: " + WALLET.rubies + " · spend them in the Ruby Shop";
+  var mlEl = $("me-lost"); if (mlEl) mlEl.textContent = player.deaths ? ("Deaths cost you " + WALLET.matchLost + " rubies this match · " + DEATH_RUBY_COST + " per death. It is on the leaderboard too.") : "Flawless match: no deaths, no rubies lost.";
+  recordCareer(playerWon, winnerName, matchBonus);
   updateWalletUI();
   $("matchend").classList.remove("hidden");
   $("career").innerHTML = "";
-  var rows = [ ["Eliminations", player.kills], ["Deaths", player.deaths], ["Accuracy", acc + "%"], ["Headshots", player.hs], ["Best streak", player.bestStreak], ["Rubies", WALLET.rubies], ["Last result", playerWon ? "Victory" : "Defeat"] ];
+  var rows = [ ["Eliminations", player.kills], ["Deaths", player.deaths], ["Accuracy", acc + "%"], ["Headshots", player.hs], ["Best streak", player.bestStreak], ["Rubies", WALLET.rubies], ["Rubies lost to deaths", WALLET.matchLost], ["Last result", playerWon ? "Victory" : "Defeat"] ];
   rows.forEach(function(r){
     var div = document.createElement("div"); div.className = "kv";
     var s = document.createElement("span"); s.textContent = r[0];
@@ -1524,7 +1928,7 @@ function startMatch(){
   player.name = ($("callsign").value || "").trim() || choice(["Rogue","Blaze","Comet","Nova-1","Zephyr"]);
   $("callsign").value = player.name;
   player.kills = 0; player.deaths = 0; player.shots = 0; player.hits = 0; player.hs = 0; player.bestStreak = 0; player.streak = 0;
-  WALLET.matchEarned = 0;
+  WALLET.matchEarned = 0; WALLET.matchLost = 0;
   player.team = "blue"; if (!OWNED_WEAPONS[player.weapon]) player.weapon = 0; styleGun(player.weapon); resetAmmo();
   G.scoreBlue = 0; G.scoreRed = 0; G.round = 0;
   buildMap(curMapKey);
@@ -1544,12 +1948,23 @@ function quitToLobby(){
   G.playing = false; G.state = "lobby"; G.paused = false;
   document.exitPointerLock && document.exitPointerLock();
   $("hud").classList.add("hidden"); $("touch-ui").classList.add("hidden");
-  $("pause").classList.add("hidden"); $("matchend").classList.add("hidden"); $("scoreboard").classList.add("hidden");
+  $("pause").classList.add("hidden"); $("matchend").classList.add("hidden"); $("scoreboard").classList.add("hidden"); $("leaderboard").classList.add("hidden");
   $("lobby").classList.remove("hidden");
   clearBots();
 }
 
 /* ---------------- HUD ---------------- */
+function zoneName(){
+  var x = player.pos.x, z = player.pos.z, s = MAPS[curMapKey].size;
+  if (Math.abs(x) < 8 && Math.abs(z) < 8) return "MID";
+  if (z > s - 12) return "SOUTH SPAWN";
+  if (z < -(s - 12)) return "NORTH SPAWN";
+  if (x < -10) return "A SITE · WEST";
+  if (x > 10) return "B SITE · EAST";
+  if (z < -8) return "NORTH LANES";
+  if (z > 8) return "SOUTH LANES";
+  return "MID";
+}
 function fmtTime(t){ t = Math.max(0, Math.ceil(t)); return Math.floor(t/60) + ":" + ("0" + (t % 60)).slice(-2); }
 function updateHUD(){
   $("hp-num").textContent = Math.ceil(player.hp);
@@ -1568,6 +1983,8 @@ function updateHUD(){
     $("round-label").textContent = "FIRST TO 20";
   }
   $("timer").textContent = fmtTime(G.roundTimer);
+  var hkEl = $("hud-k"); if (hkEl){ hkEl.textContent = player.kills; $("hud-d").textContent = player.deaths; $("hud-kd-rubies").textContent = WALLET.rubies; }
+  var hlEl = $("hud-loc"); if (hlEl) hlEl.textContent = MAPS[curMapKey].name.toUpperCase() + " · " + zoneName();
   if (player.hp >= 35) $("vignette").style.opacity = player.alive ? 0 : 0.45;
   else if (player.alive) $("vignette").style.opacity = 0.55;
 }
@@ -1632,6 +2049,7 @@ document.addEventListener("keydown", function(e){
   keys[e.code] = true;
   if (!G.playing) return;
   if (e.code === "KeyR") startReload();
+  if (e.code === "KeyL"){ showLeaderboard(); }
   if (e.code === "Digit1") switchWeapon(0);
   if (e.code === "Digit2") switchWeapon(1);
   if (e.code === "Digit3") switchWeapon(2);
@@ -1690,25 +2108,31 @@ var stickVec = { x:0, y:0 }, touchLook = { id:null, lx:0, ly:0 };
   bindBtn("btn-dash", function(){ keys["KeyQ"] = true; }, function(){ keys["KeyQ"] = false; });
 })();
 
-/* ---------------- Scoreboard ---------------- */
+/* ---------------- Scoreboard & Leaderboard ---------------- */
 var scoreReturn = null; // "pause" | "matchend" | null
+function kdText(k, d){
+  if (!d) return k > 0 ? "MAX" : "0.00";
+  return (k / d).toFixed(2);
+}
+function matchScore(r){ return r.kills * 100 + (r.hs || 0) * 25 - r.deaths * 40 + (r.bestStreak || 0) * 10; }
 function showScoreboard(fromTab){
   var wrap = $("sb-tables"); wrap.innerHTML = "";
   $("sb-mode").textContent = (G.mode === "team" ? "Squad Clash · Blue " + G.scoreBlue + " — " + G.scoreRed + " Red" : "Mayhem FFA · First to 20") + " · " + MAPS[curMapKey].name;
   function table(title, rows){
     var h = document.createElement("h3"); h.textContent = title; wrap.appendChild(h);
     var t = document.createElement("table"); t.className = "score";
-    t.innerHTML = "<tr><th>Player</th><th class='n'>K</th><th class='n'>D</th><th class='n'>Acc</th></tr>";
-    rows.sort(function(a, b){ return b.kills - a.kills; }).forEach(function(r){
+    t.innerHTML = "<tr><th>Player</th><th class='n'>K</th><th class='n'>D</th><th class='n'>K/D</th><th class='n'>Acc</th><th class='n'>HS</th><th class='n'>Score</th></tr>";
+    rows.sort(function(a, b){ return matchScore(b) - matchScore(a); }).forEach(function(r){
       var tr = document.createElement("tr"); if (r.name === player.name) tr.className = "me";
       var acc = r.shots ? Math.round(r.hits / r.shots * 100) + "%" : "—";
-      tr.innerHTML = "<td></td><td class='n'></td><td class='n'></td><td class='n'></td>";
-      tr.children[0].textContent = r.name; tr.children[1].textContent = r.kills; tr.children[2].textContent = r.deaths; tr.children[3].textContent = acc;
+      tr.innerHTML = "<td></td><td class='n'></td><td class='n'></td><td class='n'></td><td class='n'></td><td class='n'></td><td class='n'></td>";
+      tr.children[0].textContent = r.name; tr.children[1].textContent = r.kills; tr.children[2].textContent = r.deaths;
+      tr.children[3].textContent = kdText(r.kills, r.deaths); tr.children[4].textContent = acc; tr.children[5].textContent = r.hs || 0; tr.children[6].textContent = matchScore(r);
       t.appendChild(tr);
     });
     wrap.appendChild(t);
   }
-  var me = { name: player.name, kills: player.kills, deaths: player.deaths, shots: player.shots, hits: player.hits };
+  var me = { name: player.name, kills: player.kills, deaths: player.deaths, shots: player.shots, hits: player.hits, hs: player.hs, bestStreak: player.bestStreak };
   if (G.mode === "team"){
     var blue = [me].concat(G.bots.filter(function(b){ return b.team === "blue"; }));
     var red = G.bots.filter(function(b){ return b.team === "red"; });
@@ -1718,6 +2142,109 @@ function showScoreboard(fromTab){
   }
   $("scoreboard").classList.remove("hidden");
   if (!fromTab) scoreReturn = G.state === "matchEnd" ? "matchend" : (G.paused ? "pause" : null);
+}
+
+/* ---- Career leaderboard: every operator, every finished match this session ---- */
+var CAREER = {};
+function careerFor(name, isPlayer){
+  if (!CAREER[name]) CAREER[name] = { name:name, isPlayer:!!isPlayer, matches:0, wins:0, kills:0, deaths:0, hs:0, shots:0, hits:0, bestStreak:0, rubies:0 };
+  return CAREER[name];
+}
+function rosterNames(){
+  var names = [player.name], seenN = {}; seenN[player.name] = true;
+  BOT_NAMES_BLUE.concat(BOT_NAMES_RED, FFA_NAMES).forEach(function(n){ if (!seenN[n]){ seenN[n] = true; names.push(n); } });
+  return names;
+}
+function recordCareer(playerWon, winnerName, matchBonus){
+  var p = careerFor(player.name, true);
+  p.matches++; if (playerWon) p.wins++;
+  p.kills += player.kills; p.deaths += player.deaths; p.hs += player.hs; p.shots += player.shots; p.hits += player.hits;
+  p.bestStreak = Math.max(p.bestStreak, player.bestStreak);
+  p.rubies += WALLET.matchEarned + (matchBonus || 0) - WALLET.matchLost;
+  var winTeam = G.mode === "team" ? (G.scoreBlue > G.scoreRed ? "blue" : "red") : null;
+  G.bots.forEach(function(b){
+    var r = careerFor(b.name, false);
+    r.matches++;
+    var won = G.mode === "team" ? (b.team === winTeam) : (winnerName === b.name);
+    if (won) r.wins++;
+    r.kills += b.kills; r.deaths += b.deaths; r.hs += (b.hs || 0); r.shots += (b.shots || 0); r.hits += (b.hits || 0);
+    r.bestStreak = Math.max(r.bestStreak, b.bestStreak || 0);
+  });
+  renderLeaderboard();
+}
+function careerList(){
+  var list = rosterNames().map(function(n){ return careerFor(n, n === player.name); });
+  list.sort(function(a, b){
+    if (b.kills !== a.kills) return b.kills - a.kills;
+    var ka = a.deaths ? a.kills / a.deaths : a.kills, kb = b.deaths ? b.kills / b.deaths : b.kills;
+    if (kb !== ka) return kb - ka;
+    if (b.wins !== a.wins) return b.wins - a.wins;
+    return a.name < b.name ? -1 : 1;
+  });
+  return list;
+}
+function matchRows(){
+  var rows = [{ name: player.name, team: G.mode === "team" ? "Blue" : "FFA", kills: player.kills, deaths: player.deaths, shots: player.shots, hits: player.hits, hs: player.hs, bestStreak: player.bestStreak }];
+  G.bots.forEach(function(b){
+    rows.push({ name: b.name, team: G.mode === "team" ? (b.team === "blue" ? "Blue" : "Red") : "FFA", kills: b.kills, deaths: b.deaths, shots: b.shots || 0, hits: b.hits || 0, hs: b.hs || 0, bestStreak: b.bestStreak || 0 });
+  });
+  rows.sort(function(a, b){ return matchScore(b) - matchScore(a); });
+  return rows;
+}
+function fillRows(tbody, rows, cellsFn, classes){
+  if (!tbody) return;
+  tbody.innerHTML = "";
+  rows.forEach(function(r, i){
+    var tr = document.createElement("tr");
+    if (i === 0) tr.className = "r1"; else if (i === 1) tr.className = "r2"; else if (i === 2) tr.className = "r3";
+    if (r.name === player.name) tr.className = (tr.className ? tr.className + " " : "") + "me";
+    cellsFn(r, i).forEach(function(v, ci){
+      var td = document.createElement("td");
+      td.className = classes[ci] || "";
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+function renderLeaderboard(){
+  var career = careerList();
+  var careerCells = function(r, i){
+    return [String(i + 1), r.name, String(r.matches), String(r.wins), r.matches ? Math.round(r.wins / r.matches * 100) + "%" : "—", String(r.kills), String(r.deaths), kdText(r.kills, r.deaths), String(r.hs), String(r.bestStreak), String(r.rubies)];
+  };
+  var mRows = matchRows();
+  var matchCells = function(r, i){
+    var acc = r.shots ? Math.round(r.hits / r.shots * 100) + "%" : "—";
+    return [String(i + 1), r.name, r.team, String(r.kills), String(r.deaths), kdText(r.kills, r.deaths), acc, String(r.hs || 0), String(matchScore(r))];
+  };
+  fillRows($("lb-career-body"), career, careerCells, ["rank","","n","n","n","n","n","n","n","n","n"]);
+  fillRows($("lbp-career"), career, careerCells, ["rank","","n","n","n","n","n","n","n","n","n"]);
+  fillRows($("lb-match-body"), mRows, matchCells, ["rank","","","n","n","n","n","n","n"]);
+  fillRows($("lbp-match"), mRows, matchCells, ["rank","","","n","n","n","n","n","n"]);
+  var lm = $("lb-mode");
+  if (lm) lm.textContent = "Session leaderboard · " + (G.playing || G.bots.length ? ((G.mode === "team" ? "Squad Clash" : "Mayhem FFA") + " · " + MAPS[curMapKey].name) : "Nova Breach") + " · Deaths cost " + DEATH_RUBY_COST + " rubies";
+  var prev = $("lb-preview");
+  if (prev){
+    prev.innerHTML = "";
+    career.slice(0, 5).forEach(function(r, i){
+      var div = document.createElement("div"); div.className = "lb-preview-row";
+      var rk = document.createElement("span"); rk.className = "rk"; rk.textContent = (i + 1) + ".";
+      var nm = document.createElement("span"); nm.textContent = r.name + (r.isPlayer ? " (you)" : "");
+      var st = document.createElement("b"); st.textContent = r.matches ? (r.kills + " K · " + r.wins + " W") : "No matches yet";
+      div.appendChild(rk); div.appendChild(nm); div.appendChild(st);
+      prev.appendChild(div);
+    });
+  }
+}
+function showLeaderboard(){
+  renderLeaderboard();
+  $("scoreboard").classList.add("hidden");
+  $("leaderboard").classList.remove("hidden");
+  document.exitPointerLock && document.exitPointerLock();
+}
+function closeLeaderboard(){
+  $("leaderboard").classList.add("hidden");
+  if (G.playing && !G.paused && G.state !== "matchEnd") lockPointer();
 }
 
 /* ---------------- Main loop ---------------- */
@@ -1899,6 +2426,12 @@ $("btn-lobby-score").addEventListener("click", function(){
   if (!G.bots.length && !player.kills && !player.deaths){ toast("Play a match first — your scoreboard fills in here."); return; }
   showScoreboard(false);
 });
+$("btn-lobby-lb").addEventListener("click", showLeaderboard);
+$("btn-lb-open2").addEventListener("click", showLeaderboard);
+$("btn-pause-lb").addEventListener("click", showLeaderboard);
+$("btn-me-lb").addEventListener("click", showLeaderboard);
+$("btn-sb-lb").addEventListener("click", showLeaderboard);
+$("btn-lb-close").addEventListener("click", closeLeaderboard);
 function openSettings(){ $("settings").classList.remove("hidden"); }
 function closeSettings(){ $("settings").classList.add("hidden"); if (G.paused) $("pause").classList.remove("hidden"); }
 $("btn-lobby-settings").addEventListener("click", openSettings);
@@ -1932,6 +2465,7 @@ initThree();
 buildMap("foundry");
 updateHUD();
 updateWalletUI();
+renderLeaderboard();
 tryInitGoogle();
 animate();
 </script>
