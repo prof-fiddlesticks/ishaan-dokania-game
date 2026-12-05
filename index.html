@@ -619,7 +619,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         <button class="btn" id="btn-lobby-shop" style="width:100%;margin-top:8px;border-color:rgba(255,77,109,.6);color:#ffd9df">Ruby shop · <span id="lobby-ruby-num2">0</span> rubies</button>
         <button class="btn" id="btn-lobby-score" style="width:100%;margin-top:8px">Scoreboard &amp; my stats</button>
         <button class="btn" id="btn-lobby-lb" style="width:100%;margin-top:8px;border-color:rgba(255,195,51,.6);color:#ffe9a8">Leaderboard</button>
-        <p class="tiny">Bots fill every slot instantly, so a match starts the second you press Play. Rubies, your shop gear and your sign-in last for this visit, so spend and play in the same session. Tip: dash (Q) right after a reload to break an enemy's aim.</p>
+        <p class="tiny">Bots fill every slot instantly, so a match starts the second you press Play. Your sign-in sticks across reloads on this browser. Rubies and your shop gear last for this visit, so spend and play in the same session. Tip: dash (Q) right after a reload to break an enemy's aim.</p>
       </div>
 
       <div class="card">
@@ -1425,7 +1425,30 @@ var WEAPONS = [
 
 /* ---------------- Rubies, account & shop ---------------- */
 var GOOGLE_CLIENT_ID = "698731009376-f956e2nail5j8qb4v65hscr8jqn9kjvp.apps.googleusercontent.com"; /* Nova Breach · project nova-breach-516805 · real Google Identity Services sign-in */
-var ACCOUNT = { signedIn:false, name:"", email:"", bonusClaimed:false };
+var ACCOUNT = { signedIn:false, name:"", email:"", picture:"", bonusClaimed:false };
+/* ---- Saved sign-in profile (browser local storage) ----
+   Google's auto sign-in alone does not reliably restore a session after a
+   reload, so the signed-in profile is saved here on sign-in and restored on
+   every page load. Sign-out clears it and sets a flag so the user stays
+   signed out until they choose to sign in again. */
+var PROFILE_KEY = "nb_profile_v1";
+var SIGNOUT_KEY = "nb_signed_out_v1";
+function saveProfile(){
+  try{
+    var cs = ($("callsign").value || "").trim();
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name:ACCOUNT.name, email:ACCOUNT.email, picture:ACCOUNT.picture || "", callsign: cs || ACCOUNT.name }));
+    localStorage.removeItem(SIGNOUT_KEY);
+  }catch(e){}
+}
+function loadProfile(){
+  try{ var raw = localStorage.getItem(PROFILE_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+}
+function clearSavedProfile(){
+  try{ localStorage.removeItem(PROFILE_KEY); localStorage.setItem(SIGNOUT_KEY, "1"); }catch(e){}
+}
+function signedOutChosen(){
+  try{ return localStorage.getItem(SIGNOUT_KEY) === "1"; }catch(e){ return false; }
+}
 var WALLET = { rubies:0, earned:0, matchEarned:0, lost:0, matchLost:0 };
 var DEATH_RUBY_COST = 10;
 var OWNED_WEAPONS = { 0:true, 1:true, 2:true };
@@ -1562,7 +1585,7 @@ function closeShop(){
 var GIS_READY = false;
 var GIS_PROMPTED = false;
 function setAccount(name, email, picture, restored){
-  ACCOUNT.signedIn = true; ACCOUNT.name = name; ACCOUNT.email = email;
+  ACCOUNT.signedIn = true; ACCOUNT.name = name; ACCOUNT.email = email; ACCOUNT.picture = picture || "";
   $("profile-name").textContent = name;
   $("profile-email").textContent = email;
   var av = $("profile-avatar");
@@ -1580,7 +1603,8 @@ function setAccount(name, email, picture, restored){
   $("guest-note").classList.add("hidden");
   $("callsign").value = name;
   $("signin").classList.add("hidden");
-  if (restored){ toast("Welcome back, " + name + " · still signed in."); }
+  saveProfile(); /* persist name, email, photo and callsign so a reload restores this sign-in */
+  if (restored){ ACCOUNT.bonusClaimed = true; toast("Welcome back, " + name + " · still signed in."); }
   else if (!ACCOUNT.bonusClaimed){ ACCOUNT.bonusClaimed = true; addRubies(50, true); toast("Signed in as " + name + " · +50 bonus rubies added."); }
   else toast("Signed in as " + name + ".");
   if (!restored) sfxClick();
@@ -1588,6 +1612,9 @@ function setAccount(name, email, picture, restored){
 function handleGoogleCredential(response){
   try{
     if (!response || !response.credential) throw new Error("no credential");
+    /* The user signed out on purpose: ignore Google's automatic re-check
+       until they sign in again themselves. */
+    if (response.select_by === "auto" && signedOutChosen() && !ACCOUNT.signedIn) return;
     var part = response.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     while (part.length % 4) part += "=";
     var json = decodeURIComponent(Array.prototype.map.call(atob(part), function(c){
@@ -1611,7 +1638,7 @@ function tryInitGoogle(){
   var st = $("gis-status"); if (st) st.textContent = "Use the Google button above to sign in.";
   if (!GIS_PROMPTED){
     GIS_PROMPTED = true;
-    try{ google.accounts.id["prompt"](); }catch(e){} /* GIS One Tap call: auto_select restores a returning Google session on load, so a reload keeps you signed in */
+    try{ google.accounts.id["prompt"](); }catch(e){} /* GIS One Tap call: background re-check only; the saved local profile is what restores the sign-in on reload */
   }
   return true;
 }
@@ -2755,7 +2782,8 @@ $("btn-shop-close").addEventListener("click", closeShop);
 $("btn-google-signin").addEventListener("click", openSignin);
 $("btn-signin-cancel").addEventListener("click", function(){ $("signin").classList.add("hidden"); });
 $("btn-signout").addEventListener("click", function(){
-  ACCOUNT.signedIn = false; ACCOUNT.name = ""; ACCOUNT.email = "";
+  ACCOUNT.signedIn = false; ACCOUNT.name = ""; ACCOUNT.email = ""; ACCOUNT.picture = "";
+  clearSavedProfile(); /* wipe the saved profile so a reload does not sign back in */
   if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
   $("profile-avatar").textContent = "I";
   $("profile-chip").classList.remove("show");
@@ -2763,6 +2791,7 @@ $("btn-signout").addEventListener("click", function(){
   $("guest-note").classList.remove("hidden");
   toast("Signed out. Your rubies and shop gear stay for this visit.");
 });
+$("callsign").addEventListener("input", function(){ if (ACCOUNT.signedIn) saveProfile(); }); /* keep the saved callsign current so a reload restores it too */
 $("btn-lobby-score").addEventListener("click", function(){
   if (!G.bots.length && !player.kills && !player.deaths){ toast("Play a match first — your scoreboard fills in here."); return; }
   showScoreboard(false);
@@ -3247,12 +3276,20 @@ buildMap("foundry");
 updateHUD();
 updateWalletUI();
 renderLeaderboard();
+/* Restore the saved sign-in from local storage first: a reload keeps you
+   signed in without waiting on Google. Google auto sign-in still runs below
+   as a background re-check, but the saved profile is what restores you. */
+var savedProfile = loadProfile();
+if (savedProfile && savedProfile.email && !signedOutChosen()){
+  setAccount(savedProfile.name || savedProfile.email, savedProfile.email, savedProfile.picture || "", true);
+  if (savedProfile.callsign){ $("callsign").value = savedProfile.callsign; saveProfile(); }
+}
 tryInitGoogle();
 var gisBootTries = 0;
 var gisBootTimer = setInterval(function(){
   gisBootTries++;
   if (tryInitGoogle() || gisBootTries >= 40) clearInterval(gisBootTimer);
-}, 250); /* Google's script loads async: keep retrying so auto sign-in can restore the session after a reload */
+}, 250); /* Google's script loads async: background re-check only, the local restore above already signed the user back in */
 animate();
 </script>
 </body>
