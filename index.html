@@ -160,6 +160,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   #banner .big{font-size:clamp(2rem,6vw,3.6rem);font-weight:700;letter-spacing:.14em;text-shadow:0 4px 26px rgba(0,0,0,.8)}
   #banner .sub{font-size:1.05rem;letter-spacing:.3em;color:#e6ffb0;text-transform:uppercase;text-shadow:0 2px 10px #000}
   #announce{position:absolute;top:38%;left:0;right:0;text-align:center;font-weight:700;letter-spacing:.3em;font-size:1.15rem;color:var(--gold);text-shadow:0 2px 12px #000;opacity:0;transition:opacity .25s}
+  #shop-prompt{position:absolute;bottom:19%;left:0;right:0;text-align:center;pointer-events:none}
+  #shop-prompt span{display:inline-block;background:rgba(10,14,20,.82);border:1px solid rgba(255,195,51,.65);color:#ffe9a8;padding:9px 18px;border-radius:999px;font-weight:700;letter-spacing:.06em;font-size:.98rem;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+  #shop-prompt b{color:#fff;background:#b3541e;border-radius:6px;padding:1px 8px;margin-right:6px}
   #vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(255,30,20,.5) 100%);opacity:0;transition:opacity .15s}
   #dmg-flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,rgba(255,60,30,.35) 100%);opacity:0}
   #scope{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 31%,rgba(0,0,0,.97) 32.5%);opacity:0;transition:opacity .12s}
@@ -358,6 +361,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     <div id="crosshair"></div><div id="hitmarker"></div>
     <div id="banner" class="hidden"><div class="big" id="banner-big">ROUND 1</div><div class="sub" id="banner-sub"></div></div>
     <div id="announce"></div>
+    <div id="shop-prompt" class="hidden"><span><b>E</b>Shop · <i id="shop-prompt-name" style="font-style:normal"></i></span></div>
     <div id="hud-bl">
       <div class="bar-label"><span>HEALTH</span><span id="hp-num">100</span></div>
       <div class="bar"><i id="hp-bar" style="width:100%"></i></div>
@@ -456,7 +460,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <h3>Free-for-all</h3>
       <p>Everyone for themselves, instant respawns. <b>First to 20 eliminations wins.</b></p>
       <h3>Controls</h3>
-      <p><b>WASD</b> move · <b>Mouse</b> aim · <b>Click</b> shoot · <b>Right-click</b> aim down sights (railgun zooms) · <b>Q</b> dash (3-second cooldown) · <b>R</b> reload · <b>1 – 6</b> weapons (shop weapons unlock first) · <b>Shift</b> sprint · <b>Space</b> jump · <b>Tab</b> scoreboard · <b>Esc</b> pause. While you play, the page is locked in place: Space always jumps and never scrolls the page. Health regenerates if you stay out of fire for 4 seconds, and every map has glowing green <b>healing stations</b>: stand on a pad to heal fast (watch its charge), but bots use them too. On a phone or tablet, use the on-screen stick and buttons, including DASH.</p>
+      <p><b>WASD</b> move · <b>Mouse</b> aim · <b>Click</b> shoot · <b>Right-click</b> aim down sights (railgun zooms) · <b>E</b> toggle zoom on any gun · <b>Q</b> dash (3-second cooldown) · <b>R</b> reload · <b>1 – 6</b> weapons (shop weapons unlock first) · <b>Shift</b> sprint · <b>Space</b> jump · <b>Tab</b> scoreboard · <b>Esc</b> pause. In the <b>Souk District</b>, four bazaars have real open doors: walk inside and press <b>E</b> to shop mid-match, each one stocks different weapons and gear, plus a saffron tonic that heals you on the spot. While you play, the page is locked in place: Space always jumps and never scrolls the page. Health regenerates if you stay out of fire for 4 seconds, and every map has glowing green <b>healing stations</b>: stand on a pad to heal fast (watch its charge), but bots use them too. On a phone or tablet, use the on-screen stick and buttons, including DASH.</p>
       <button class="btn primary" id="btn-howto-close">Got it</button>
     </div>
   </div>
@@ -486,8 +490,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   <!-- Shop -->
   <div id="shop" class="overlay hidden">
     <div class="sheet" style="max-width:720px">
-      <h2>Ruby Shop</h2>
-      <p style="margin:0">Spend the rubies you earn in matches on stronger guns and gear. Owned weapons stay yours for the whole session: equip them here, then switch in game with <b>1–6</b>.</p>
+      <h2 id="shop-title">Ruby Shop</h2>
+      <p style="margin:0" id="shop-sub">Spend the rubies you earn in matches on stronger guns and gear. Owned weapons stay yours for the whole session: equip them here, then switch in game with <b>1–6</b>.</p>
       <div class="shop-balance">
         <span class="ruby-pill"><span class="ruby-gem"></span><span id="shop-ruby-num">0</span>&nbsp;rubies</span>
         <span style="color:var(--muted);font-size:.92rem">Kills +5 · Headshot kill +8 · Round win +15 · Match win +50 · Death −10</span>
@@ -496,6 +500,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <div class="shop-grid" id="shop-weapons"></div>
       <h3>Gear &amp; boosts</h3>
       <div class="shop-grid" id="shop-gear"></div>
+      <div id="shop-bazaar" class="hidden">
+        <h3>Bazaar special · only inside the souk</h3>
+        <div class="shop-grid" id="shop-bazaar-grid"></div>
+      </div>
       <h3>How rubies are earned</h3>
       <div class="earn-line"><span>Eliminate an enemy</span><b>+5 rubies</b></div>
       <div class="earn-line"><span>Headshot elimination</span><b>+8 rubies</b></div>
@@ -566,7 +574,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         <div class="map-cards" id="map-cards">
           <button class="map-card on" data-map="foundry"><div class="swatch" style="background:linear-gradient(135deg,#16283f,#3f6d9e 55%,#d9b25f)"></div><b>Neo City Prime</b><span>HUGE downtown · 160m across, towers, park, plaza, string-light streets</span></button>
           <button class="map-card" data-map="canopy"><div class="swatch" style="background:linear-gradient(135deg,#33424f,#7d94a6 55%,#ffffff)"></div><b>Himalaya Ridge</b><span>Massive snowy peaks, pine forest, cabins, watchtowers, ridge paths</span></button>
-          <button class="map-card" data-map="helios"><div class="swatch" style="background:linear-gradient(135deg,#7a2e1d,#d9822e 55%,#14b8a6)"></div><b>Souk District</b><span>Packed Indian/Arab bazaar · domes, minarets, market stalls, spice alleys</span></button>
+          <button class="map-card" data-map="helios"><div class="swatch" style="background:linear-gradient(135deg,#74bdf2,#f2d492 55%,#14b8a6)"></div><b>Souk District</b><span>Packed Indian/Arab bazaar · narrow lanes, 4 shops you can walk into, domes, stalls · sunny noon</span></button>
         </div>
 
         <label class="flabel">Bot difficulty</label>
@@ -634,6 +642,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           <li><b>Host a game</b> · room codes lock in your setup for friends</li>
           <li><b>Pathfinding bots</b> · BFS navigation, flanks, retreats to heal</li>
           <li><b>Living world</b> · waving flags, drifting snow &amp; dust, market stalls</li>
+          <li><b>Enterable bazaar shops</b> · walk into 4 Souk shops, press E, buy mid-match</li>
+          <li><b>E to zoom</b> · toggle aim-down-sights zoom on every gun</li>
+          <li><b>Street life</b> · bobbing crowds, bunting &amp; string lights over the lanes</li>
           <li><b>Live minimap</b>, kill feed &amp; hitmarkers</li>
           <li><b>Rubies</b> — earn them for kills &amp; wins, spend them in the shop</li>
           <li><b>Google sign-in</b> — profile + a +50 ruby bonus</li>
@@ -666,6 +677,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           <tr><td><kbd>Mouse</kbd></td><td>Look &amp; aim</td></tr>
           <tr><td><kbd>Left click</kbd></td><td>Shoot</td></tr>
           <tr><td><kbd>Right click</kbd> (hold)</td><td>Aim down sights · sniper zoom</td></tr>
+          <tr><td><kbd>E</kbd></td><td>Toggle zoom on any gun · inside a Souk bazaar shop, E opens that shop instead</td></tr>
           <tr><td><kbd>R</kbd></td><td>Reload</td></tr>
           <tr><td><kbd>1</kbd> – <kbd>6</kbd></td><td>Weapons · 1–3 are free, 4–6 unlock in the Ruby Shop</td></tr>
           <tr><td><kbd>Q</kbd></td><td>Dash · quick burst in your move direction (3s cooldown)</td></tr>
@@ -704,7 +716,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         <ul>
           <li><b style="color:#fff">Neo City Prime</b> — a full downtown 160 metres across: tower blocks with lit windows, a park, a plaza, ring roads and signed districts</li>
           <li><b style="color:#fff">Himalaya Ridge</b> — snowy giant peaks, pine forest, cabins and watchtowers on a 168-metre ridge map with falling snow</li>
-          <li><b style="color:#fff">Souk District</b> — a packed Indian/Arab bazaar: domed rooftops, minarets, colourful market stalls, spice alleys and tea-house signs</li>
+          <li><b style="color:#fff">Souk District</b> — a packed Indian/Arab bazaar under a bright noon sun: narrow lanes, domed rooftops, minarets, colourful market stalls, and four real shops with open doors you can walk into and buy from mid-match</li>
         </ul>
       </div>
       <div class="new">
@@ -870,9 +882,11 @@ var MAPS = {
       { wall:"#e8d9bd", shutter:"#7a4a21", trim:"#faf3e3", door:"#5e3018" },
       { wall:"#b9c9d6", shutter:"#14524e", trim:"#eef4f6", door:"#22343f" }
     ],
-    buildings:[[-62,-62,11,10,16,2],[-66,-26,13,9,15,2],[-58,-18,9,9,16,1],[-66,18,9,13,16,0],[-58,26,13,9,19,2],[-26,-66,10,9,18,0],[-18,-58,10,13,11,2],[-26,-26,9,13,25,2],[-18,-18,9,13,27,0],[-26,18,12,13,22,1],[-18,26,11,11,19,0],[-26,58,13,11,18,1],[-18,66,11,13,11,0],[18,-66,11,10,17,1],[26,-58,13,13,22,1],[18,-26,13,12,25,1],[26,-18,11,12,27,2],[18,18,11,13,26,1],[26,26,11,9,23,1],[18,58,12,9,13,1],[26,66,12,12,17,0],[58,-26,12,13,14,0],[66,-18,12,11,20,1],[58,18,9,10,12,0],[66,26,12,13,12,1],[62,62,11,9,12,1]], boxes:[[10,-70,3,3,1.2,"crate"],[-10,-62,3,3,1.1,"wall"],[-70,10,3,3,1.2,"crate"],[-62,-10,3,3,1.0,"wall"],[10,-53,3,3,1.2,"crate"],[-10,-45,3,3,1.1,"wall"],[-53,10,3,3,1.2,"crate"],[-45,-10,3,3,1.0,"wall"],[10,-36,3,3,1.2,"crate"],[-10,-28,3,3,1.1,"wall"],[-36,10,3,3,1.2,"crate"],[-28,-10,3,3,1.0,"wall"],[10,-19,3,3,1.2,"crate"],[-10,-11,3,3,1.1,"wall"],[-19,10,3,3,1.2,"crate"],[-11,-10,3,3,1.0,"wall"],[10,-2,3,3,1.2,"crate"],[-10,6,3,3,1.1,"wall"],[-2,10,3,3,1.2,"crate"],[6,-10,3,3,1.0,"wall"],[10,15,3,3,1.2,"crate"],[-10,23,3,3,1.1,"wall"],[15,10,3,3,1.2,"crate"],[23,-10,3,3,1.0,"wall"],[10,32,3,3,1.2,"crate"],[-10,40,3,3,1.1,"wall"],[32,10,3,3,1.2,"crate"],[40,-10,3,3,1.0,"wall"],[10,49,3,3,1.2,"crate"],[-10,57,3,3,1.1,"wall"],[49,10,3,3,1.2,"crate"],[57,-10,3,3,1.0,"wall"],[10,66,3,3,1.2,"crate"],[-10,74,3,3,1.1,"wall"],[66,10,3,3,1.2,"crate"],[74,-10,3,3,1.0,"wall"],[0,0,7,7,1.8,"furn"],[-33,33,5,2,1.2,"crate"],[33,-33,5,2,1.2,"crate"],[-33,-33,2,5,2.2,"wall"],[33,33,2,5,2.2,"wall"]], roads:[[0,0,15,164],[0,0,164,15],[-44,0,9,164],[44,0,9,164],[0,-44,164,9],[0,44,164,9],[-62,62,20,20],[62,-62,20,20]], signs:[[0,8.5,3.14159,"MID ->"],[0,-8.5,0,"MID ->"],[-45,3,1.5708,"<- PARK"],[45,3,-1.5708,"PLAZA ->"],[-22,-14.5,0,"CITY HALL"],[22,14.5,3.14159,"DOWNTOWN"],[0,45.5,3.14159,"NORTH ST"],[0,-45.5,0,"SOUTH ST"]], lamps:[[8,-66],[-8,-55],[8,-44],[-8,-33],[8,-22],[-8,-11],[8,0],[-8,11],[8,22],[-8,33],[8,44],[-8,55],[8,66],[-8,77],[-66,8],[-55,-8],[-44,8],[-33,-8],[-22,8],[-11,-8],[0,8],[11,-8],[22,8],[33,-8],[44,8],[55,-8],[66,8],[77,-8]], trees:[[-66,58],[-58,66],[-62,52],[-52,62],[-70,66],[58,-58],[66,-66],[52,-62]],
-    barrels:[[-12,-20],[12,24],[-24,12]], barriers:[[-4,-6,0],[4,18,0],[-20,-4,1],[20,4,1]],
-    heals:[[0,14],[-62,62],[62,-62],[-62,-30],[62,30],[0,-62],[-30,62],[30,-62]], peaks:[], stalls:[], flags:[[-14,-14,7],[14,14,7],[-14,44,6],[14,-44,6]],
+    buildings:[[-62,-62,11,10,16,2],[-66,-26,13,9,15,2],[-58,-18,9,9,16,1],[-66,18,9,13,16,0],[-58,26,13,9,19,2],[-26,-66,10,9,18,0],[-18,-58,10,13,11,2],[-26,-26,9,13,25,2],[-18,-18,9,13,27,0],[-26,18,12,13,22,1],[-18,26,11,11,19,0],[-26,58,13,11,18,1],[-18,66,11,13,11,0],[18,-66,11,10,17,1],[26,-58,13,13,22,1],[18,-26,13,12,25,1],[26,-18,11,12,27,2],[18,18,11,13,26,1],[26,26,11,9,23,1],[18,58,12,9,13,1],[26,66,12,12,17,0],[58,-26,12,13,14,0],[66,-18,12,11,20,1],[58,18,9,10,12,0],[66,26,12,13,12,1],[62,62,11,9,12,1]], boxes:[[10,-70,3,3,1.2,"crate"],[-10,-62,3,3,1.1,"wall"],[-70,10,3,3,1.2,"crate"],[-62,-10,3,3,1.0,"wall"],[10,-53,3,3,1.2,"crate"],[-10,-45,3,3,1.1,"wall"],[-53,10,3,3,1.2,"crate"],[-45,-10,3,3,1.0,"wall"],[10,-36,3,3,1.2,"crate"],[-10,-28,3,3,1.1,"wall"],[-36,10,3,3,1.2,"crate"],[-28,-10,3,3,1.0,"wall"],[10,-19,3,3,1.2,"crate"],[-10,-11,3,3,1.1,"wall"],[-19,10,3,3,1.2,"crate"],[-11,-10,3,3,1.0,"wall"],[10,-2,3,3,1.2,"crate"],[-10,6,3,3,1.1,"wall"],[-2,10,3,3,1.2,"crate"],[6,-10,3,3,1.0,"wall"],[10,15,3,3,1.2,"crate"],[-10,23,3,3,1.1,"wall"],[15,10,3,3,1.2,"crate"],[23,-10,3,3,1.0,"wall"],[10,32,3,3,1.2,"crate"],[-10,40,3,3,1.1,"wall"],[32,10,3,3,1.2,"crate"],[40,-10,3,3,1.0,"wall"],[10,49,3,3,1.2,"crate"],[-10,57,3,3,1.1,"wall"],[49,10,3,3,1.2,"crate"],[57,-10,3,3,1.0,"wall"],[10,66,3,3,1.2,"crate"],[-10,74,3,3,1.1,"wall"],[66,10,3,3,1.2,"crate"],[74,-10,3,3,1.0,"wall"],[0,0,7,7,1.8,"furn"],[-33,33,5,2,1.2,"crate"],[33,-33,5,2,1.2,"crate"],[-33,-33,2,5,2.2,"wall"],[33,33,2,5,2.2,"wall"],[-44,20,3,3,1.2,"crate"],[44,-20,3,3,1.1,"wall"],[-20,44,3,3,1.2,"crate"],[20,-44,3,3,1.0,"wall"],[-44,-52,3,3,1.1,"crate"],[52,44,3,3,1.2,"wall"],[36,36,4,2,1.3,"crate"],[-36,-36,4,2,1.3,"crate"],[0,24,4,4,1.4,"furn"],[0,-24,4,4,1.4,"furn"],[24,0,4,4,1.4,"furn"],[-24,0,4,4,1.4,"furn"],[58,0,3,3,1.1,"crate"],[-58,0,3,3,1.2,"wall"],[0,58,3,3,1.1,"crate"],[0,-58,3,3,1.2,"wall"],[-52,-44,3,3,1.1,"crate"],[52,52,3,3,1.2,"wall"]], roads:[[0,0,15,164],[0,0,164,15],[-44,0,9,164],[44,0,9,164],[0,-44,164,9],[0,44,164,9],[-62,62,20,20],[62,-62,20,20]], signs:[[0,8.5,3.14159,"MID ->"],[0,-8.5,0,"MID ->"],[-45,3,1.5708,"<- PARK"],[45,3,-1.5708,"PLAZA ->"],[-22,-14.5,0,"CITY HALL"],[22,14.5,3.14159,"DOWNTOWN"],[0,45.5,3.14159,"NORTH ST"],[0,-45.5,0,"SOUTH ST"],[-45,-5.5,1.5708,"FOOD COURT"],[45,5.5,-1.5708,"TRANSIT ->"]], lamps:[[8,-66],[-8,-55],[8,-44],[-8,-33],[8,-22],[-8,-11],[8,0],[-8,11],[8,22],[-8,33],[8,44],[-8,55],[8,66],[-8,77],[-66,8],[-55,-8],[-44,8],[-33,-8],[-22,8],[-11,-8],[0,8],[11,-8],[22,8],[33,-8],[44,8],[55,-8],[66,8],[77,-8],[-44,-44],[44,44],[-44,44],[44,-44],[16,16],[-16,-16],[16,-16],[-16,16]], trees:[[-66,58],[-58,66],[-62,52],[-52,62],[-70,66],[58,-58],[66,-66],[52,-62],[-70,-58],[70,58],[-52,-70],[52,70],[70,-52],[-70,52],[44,58],[-44,-58],[-58,-44],[58,44]],
+    barrels:[[-12,-20],[12,24],[-24,12],[-36,20],[36,-20],[20,36],[-20,-36],[62,20],[-62,-20]], barriers:[[-4,-6,0],[4,18,0],[-20,-4,1],[20,4,1],[-14,44,1],[14,-44,1],[44,14,0],[-44,-14,0],[0,34,0],[0,-34,0]],
+    heals:[[0,14],[-62,62],[62,-62],[-62,-30],[62,30],[0,-62],[-30,62],[30,-62]], peaks:[], stalls:[[11,-11,0],[-11,11,1],[11,11,1],[-11,-11,0],[48,-48,0],[-48,48,1]], flags:[[-14,-14,7],[14,14,7],[-14,44,6],[14,-44,6],[-44,-8,6],[44,8,6],[8,44,6],[-8,-44,6],[48,62,6],[-48,-62,6]],
+    crowd:[[10,10],[-10,-10],[10,-10],[-10,10],[48,4],[-48,-4],[4,48],[-4,-48],[64,56],[-64,-56],[20,-16],[-18,14]],
+    bunting:[[0,-30,15,0],[0,30,15,0],[-30,0,15,1],[30,0,15,1],[0,-58,15,0],[0,58,15,0]],
     colors:{ furn:0x8a5a34, pipe:0x5a6b72, crate:0x9a7d4f, wall:0x7d7268 }
   },
   canopy: {
@@ -883,22 +897,26 @@ var MAPS = {
       { wall:"#8f8272", shutter:"#37474f", trim:"#ded6ba", door:"#3c2a18" },
       { wall:"#b3a58e", shutter:"#5d4037", trim:"#e2dcc4", door:"#54402a" }
     ],
-    buildings:[[-38,-20,10,10,8,0],[30,-38,8,8,9,1],[44,18,10,8,5,2],[-20,38,5,5,17,0],[18,52,10,9,6,1],[-52,44,7,7,9,2],[56,-52,10,10,9,0],[-56,-52,8,7,9,1],[12,-58,7,7,5,2],[-8,20,5,5,17,0],[38,58,8,8,9,1],[-44,-58,7,10,7,2],[60,34,10,8,9,0],[-60,8,8,9,8,1],[24,-14,7,7,8,2],[-28,58,9,10,9,0]], boxes:[[-65,-55,4,2,1.6,"rock"],[-55,-68,4,2,1.3,"rock"],[-59,48,3,4,1.6,"rock"],[-54,72,4,2,2.1,"rock"],[13,-69,3,2,1.2,"rock"],[-47,-70,2,3,2.1,"rock"],[-27,71,2,3,1.7,"rock"],[-39,35,4,3,1.2,"rock"],[35,-18,2,3,2.2,"rock"],[-19,-25,3,4,1.9,"rock"],[-47,-62,2,2,1.6,"rock"],[-70,12,3,3,1.1,"rock"],[-49,-19,4,4,1.3,"rock"],[22,23,4,3,1.2,"rock"],[51,-38,3,2,1.9,"rock"],[-9,-24,2,4,1.9,"rock"],[69,-22,4,3,2.2,"rock"],[-52,35,2,2,1.2,"rock"],[0,-14,10,2,1.4,"stone"],[0,14,10,2,1.4,"stone"],[-14,0,2,10,1.4,"stone"],[14,0,2,10,1.4,"stone"]], roads:[[0,0,9,172],[0,0,172,9],[-34,34,60,7],[34,-34,60,7],[0,58,90,7],[0,-58,90,7]], signs:[[0,5.5,3.14159,"MID ->"],[0,-5.5,0,"SUMMIT ->"],[-31,3,1.5708,"<- BASE CAMP"],[31,3,-1.5708,"RIDGE ->"],[-38,-14.5,0,"PINE PASS"],[30,-32.5,0,"WATCHTOWER"]], lamps:[[-6,-6],[6,6],[-30,-30],[30,30],[0,-40],[0,40],[-52,0],[52,0]], trees:[[55,-11],[-15,24],[-11,31],[76,49],[-32,-59],[-44,-18],[46,67],[-22,-24],[-72,-59],[-8,29],[38,-13],[-61,-65],[18,59],[70,-43],[-53,16],[-41,39],[8,57],[73,-41],[75,-68],[-72,45],[-68,-71],[-57,47],[-58,-57],[39,63],[18,-65],[-43,11],[14,-55],[45,-57],[30,-69],[51,70],[-73,21],[21,73],[-73,-58],[-56,-53],[-47,-11],[30,8],[23,72],[41,36],[42,62],[-55,56],[55,-69],[47,-71],[-18,-48],[51,48],[-11,-74]],
-    barrels:[], barriers:[[-5,5,0],[6,-8,1]],
-    heals:[[4,4],[-58,-58],[58,58],[-58,40],[58,-40],[0,66],[0,-66]], peaks:[[-74,-74,26,36],[74,-64,30,44],[-68,70,24,32],[70,74,28,40],[0,-80,34,48],[-80,2,26,38],[80,12,30,42],[34,80,26,34],[-32,-36,12,17],[36,30,13,19],[-36,34,10,14]], stalls:[], flags:[[8,-8,6],[-8,8,6]],
+    buildings:[[-38,-20,10,10,8,0],[30,-38,8,8,9,1],[44,18,10,8,5,2],[-20,38,5,5,17,0],[18,52,10,9,6,1],[-52,44,7,7,9,2],[56,-52,10,10,9,0],[-56,-52,8,7,9,1],[12,-58,7,7,5,2],[-8,20,5,5,17,0],[38,58,8,8,9,1],[-44,-58,7,10,7,2],[60,34,10,8,9,0],[-60,8,8,9,8,1],[24,-14,7,7,8,2],[-28,58,9,10,9,0],[-14,-38,7,6,5,1],[52,52,8,7,6,0],[-64,30,7,7,5,2]], boxes:[[-65,-55,4,2,1.6,"rock"],[-55,-68,4,2,1.3,"rock"],[-59,48,3,4,1.6,"rock"],[-54,72,4,2,2.1,"rock"],[13,-69,3,2,1.2,"rock"],[-47,-70,2,3,2.1,"rock"],[-27,71,2,3,1.7,"rock"],[-39,35,4,3,1.2,"rock"],[35,-18,2,3,2.2,"rock"],[-19,-25,3,4,1.9,"rock"],[-47,-62,2,2,1.6,"rock"],[-70,12,3,3,1.1,"rock"],[-49,-19,4,4,1.3,"rock"],[22,23,4,3,1.2,"rock"],[51,-38,3,2,1.9,"rock"],[-9,-24,2,4,1.9,"rock"],[69,-22,4,3,2.2,"rock"],[-52,35,2,2,1.2,"rock"],[0,-14,10,2,1.4,"stone"],[0,14,10,2,1.4,"stone"],[-14,0,2,10,1.4,"stone"],[14,0,2,10,1.4,"stone"],[-70,-30,3,3,1.5,"rock"],[64,64,4,3,1.8,"rock"],[-24,-52,3,2,1.4,"rock"],[48,-64,3,3,1.6,"rock"],[64,-8,2,4,1.7,"rock"],[-64,-72,4,2,1.5,"rock"],[8,72,3,3,1.3,"rock"],[-72,64,3,2,1.9,"rock"],[58,8,3,2,1.2,"rock"],[-58,-8,2,3,1.4,"rock"],[16,40,4,2,1.5,"rock"],[-40,-40,3,3,1.6,"rock"],[26,64,2,3,1.4,"rock"],[-16,66,3,2,1.2,"rock"],[0,-30,6,2,1.3,"stone"],[0,30,6,2,1.3,"stone"],[-30,0,2,6,1.3,"stone"],[30,0,2,6,1.3,"stone"]], roads:[[0,0,9,172],[0,0,172,9],[-34,34,60,7],[34,-34,60,7],[0,58,90,7],[0,-58,90,7]], signs:[[0,5.5,3.14159,"MID ->"],[0,-5.5,0,"SUMMIT ->"],[-31,3,1.5708,"<- BASE CAMP"],[31,3,-1.5708,"RIDGE ->"],[-38,-14.5,0,"PINE PASS"],[30,-32.5,0,"WATCHTOWER"],[-35,37.5,3.14159,"CABINS ->"],[35,-37.5,0,"FROZEN LAKE"],[0,59.5,3.14159,"NORTH PASS"]], lamps:[[-6,-6],[6,6],[-30,-30],[30,30],[0,-40],[0,40],[-52,0],[52,0],[-40,-6],[40,6],[-6,52],[6,-52],[24,-24],[-24,24],[-58,-58],[58,58]], trees:[[55,-11],[-15,24],[-11,31],[76,49],[-32,-59],[-44,-18],[46,67],[-22,-24],[-72,-59],[-8,29],[38,-13],[-61,-65],[18,59],[70,-43],[-53,16],[-41,39],[8,57],[73,-41],[75,-68],[-72,45],[-68,-71],[-57,47],[-58,-57],[39,63],[18,-65],[-43,11],[14,-55],[45,-57],[30,-69],[51,70],[-73,21],[21,73],[-73,-58],[-56,-53],[-47,-11],[30,8],[23,72],[41,36],[42,62],[-55,56],[55,-69],[47,-71],[-18,-48],[51,48],[-11,-74],[62,-30],[-62,58],[24,44],[-48,64],[72,20],[-76,-24],[36,-52],[10,-76],[-30,14],[44,24],[-8,-58],[66,76],[-76,72],[28,-76],[58,-76],[-24,76],[14,26],[-36,-44],[68,-58],[-68,26]],
+    barrels:[[-30,-14],[36,-30],[46,26],[-18,42],[14,-54],[-50,48],[-12,-34],[50,48]], barriers:[[-5,5,0],[6,-8,1],[-12,-30,1],[12,30,0],[-48,-48,0],[48,48,1],[0,-20,0],[0,20,0]],
+    heals:[[4,4],[-58,-58],[58,58],[-58,40],[58,-40],[0,66],[0,-66],[-40,60],[40,-60]], peaks:[[-74,-74,26,36],[74,-64,30,44],[-68,70,24,32],[70,74,28,40],[0,-80,34,48],[-80,2,26,38],[80,12,30,42],[34,80,26,34],[-32,-36,12,17],[36,30,13,19],[-36,34,10,14],[-58,-24,11,15],[30,44,9,12]], stalls:[], flags:[[8,-8,6],[-8,8,6],[-34,30,6],[34,-30,6],[62,-62,6],[-62,62,6],[0,-58,6],[0,58,6]],
+    crowd:[[6,-20],[-6,20],[16,16],[-16,-16],[-36,-24],[48,-16]],
     colors:{ rock:0x707a80, stone:0x7d7668, crate:0x7a6a48 }
   },
   helios: {
-    name:"Souk District", size:72, sky:0xf2b183, fog:0xe8b088, fogFar:280, sun:0xffd9a3, sunI:1.3, amb:0.66, sunPos:[50,55,20],
+    name:"Souk District", size:72, sky:0x74bdf2, fog:0xcfe9fa, fogFar:300, sun:0xfff7e0, sunI:1.5, amb:0.9, sunPos:[14,95,10],
     groundKind:"sand", groundCss:"#d9b183", cobbleCss:"#8a6a4c", roofCol:0xa85f38, baseCol:0x77644e, litChance:0.46, domes:true, ambientCol:0xffd9a0,
     facades:[
       { wall:"#f0d9ae", shutter:"#0f766e", trim:"#fdf3da", door:"#7a3b1e" },
       { wall:"#e5a868", shutter:"#9c2b2e", trim:"#fbeed2", door:"#5e2415" },
       { wall:"#e8c48d", shutter:"#1d4e89", trim:"#f7ecd4", door:"#6b3418" }
     ],
-    buildings:[[-58,-59,8,10,12,1],[-59,-42,9,10,13,0],[-58,-29,8,8,13,1],[-58,13,8,9,6,2],[-59,29,9,10,11,2],[-58,44,8,11,8,2],[-58,59,9,9,8,2],[-42,-59,8,8,7,1],[-42,-28,10,8,11,1],[-43,-12,9,10,8,0],[-44,29,11,9,11,2],[-44,58,9,11,6,0],[-28,-59,9,9,6,0],[-29,-42,11,8,11,0],[-28,-28,9,8,7,1],[-29,-13,10,9,7,0],[-27,12,9,10,7,1],[-12,-58,9,11,7,2],[-12,-42,9,10,12,1],[-12,-27,8,10,7,0],[-13,14,11,9,8,2],[-12,42,9,11,13,2],[-13,58,8,9,12,0],[12,-59,11,11,7,1],[13,-42,9,10,10,0],[12,-28,11,8,13,2],[14,-13,11,10,10,1],[13,27,11,8,12,2],[14,43,10,8,12,0],[12,59,10,8,13,0],[28,-59,8,10,7,0],[29,-42,11,8,12,0],[28,-12,9,8,8,2],[29,14,10,10,7,2],[29,29,9,8,7,2],[27,42,9,10,13,2],[27,57,8,10,6,0],[42,-59,9,11,11,2],[44,-43,10,9,14,2],[44,-27,9,10,12,1],[42,13,11,10,9,2],[42,28,11,11,6,0],[43,43,9,11,11,0],[42,59,10,11,8,1],[59,-58,8,11,8,1],[59,-43,8,11,6,1],[58,-29,8,11,12,1],[59,-12,10,9,8,2],[59,14,11,8,7,1],[57,29,10,8,6,2],[59,44,9,10,10,1],[58,58,10,10,6,0]], boxes:[[8,-64,2,3,1.1,"spice"],[-8,-56,2,3,1.1,"spice"],[-64,-8,3,2,1.1,"spice"],[-56,8,3,2,1.0,"spice"],[8,-48,2,3,1.1,"spice"],[-8,-40,2,3,1.1,"spice"],[-48,-8,3,2,1.1,"spice"],[-40,8,3,2,1.0,"spice"],[8,-32,2,3,1.1,"spice"],[-8,-24,2,3,1.1,"spice"],[-32,-8,3,2,1.1,"spice"],[-24,8,3,2,1.0,"spice"],[8,-16,2,3,1.1,"spice"],[-8,-8,2,3,1.1,"spice"],[-16,-8,3,2,1.1,"spice"],[-8,8,3,2,1.0,"spice"],[8,0,2,3,1.1,"spice"],[-8,8,2,3,1.1,"spice"],[0,-8,3,2,1.1,"spice"],[8,8,3,2,1.0,"spice"],[8,16,2,3,1.1,"spice"],[-8,24,2,3,1.1,"spice"],[16,-8,3,2,1.1,"spice"],[24,8,3,2,1.0,"spice"],[8,32,2,3,1.1,"spice"],[-8,40,2,3,1.1,"spice"],[32,-8,3,2,1.1,"spice"],[40,8,3,2,1.0,"spice"],[8,48,2,3,1.1,"spice"],[-8,56,2,3,1.1,"spice"],[48,-8,3,2,1.1,"spice"],[56,8,3,2,1.0,"spice"],[8,64,2,3,1.1,"spice"],[-8,72,2,3,1.1,"spice"],[64,-8,3,2,1.1,"spice"],[72,8,3,2,1.0,"spice"],[0,0,5,5,1.5,"spice"],[-20,-20,3,3,1.0,"crate"],[20,20,3,3,1.0,"crate"]], roads:[[0,0,10,148],[0,0,148,10],[-35,0,5,148],[35,0,5,148],[0,-35,148,5],[0,35,148,5]], signs:[[0,6,3.14159,"SOUK ->"],[0,-6,0,"SOUK ->"],[-36,3,1.5708,"<- CARPET ALLEY"],[36,3,-1.5708,"SPICE ST ->"],[-13,-7.5,0,"HAMMAM"],[13,7.5,3.14159,"TEA HOUSE"],[-43,-36.5,0,"BAZAAR"],[43,36.5,3.14159,"OLD GATE"]], lamps:[[6,-60],[-6,-50],[6,-40],[-6,-30],[6,-20],[-6,-10],[6,0],[-6,10],[6,20],[-6,30],[6,40],[-6,50],[6,60],[-6,70],[-60,-6],[-40,-6],[-20,-6],[0,-6],[20,-6],[40,-6],[60,-6]], trees:[[-20,-52],[52,20],[-52,-20],[20,52]],
+    buildings:[[-58,-59,8,10,12,1],[-59,-42,9,10,13,0],[-58,-29,8,8,13,1],[-58,13,8,9,6,2],[-59,29,9,10,11,2],[-58,44,8,11,8,2],[-58,59,9,9,8,2],[-42,-59,8,8,7,1],[-42,-28,10,8,11,1],[-43,-12,9,10,8,0],[-44,29,11,9,11,2],[-44,58,9,11,6,0],[-28,-59,9,9,6,0],[-29,-42,11,8,11,0],[-28,-28,9,8,7,1],[-27,12,9,10,7,1],[-12,-58,9,11,7,2],[-12,-42,9,10,12,1],[-13,14,11,9,8,2],[-12,42,9,11,13,2],[-13,58,8,9,12,0],[12,-59,11,11,7,1],[13,-42,9,10,10,0],[12,-28,11,8,13,2],[14,-13,11,10,10,1],[14,43,10,8,12,0],[12,59,10,8,13,0],[28,-59,8,10,7,0],[29,-42,11,8,12,0],[28,-12,9,8,8,2],[29,14,10,10,7,2],[29,29,9,8,7,2],[27,42,9,10,13,2],[27,57,8,10,6,0],[42,-59,9,11,11,2],[44,-43,10,9,14,2],[44,-27,9,10,12,1],[42,13,11,10,9,2],[43,43,9,11,11,0],[42,59,10,11,8,1],[59,-58,8,11,8,1],[59,-43,8,11,6,1],[58,-29,8,11,12,1],[59,-12,10,9,8,2],[59,14,11,8,7,1],[57,29,10,8,6,2],[59,44,9,10,10,1],[58,58,10,10,6,0]], boxes:[[8,-64,2,3,1.1,"spice"],[-8,-56,2,3,1.1,"spice"],[-64,-8,3,2,1.1,"spice"],[-56,8,3,2,1.0,"spice"],[8,-48,2,3,1.1,"spice"],[-8,-40,2,3,1.1,"spice"],[-48,-8,3,2,1.1,"spice"],[-40,8,3,2,1.0,"spice"],[8,-32,2,3,1.1,"spice"],[-8,-24,2,3,1.1,"spice"],[-32,-8,3,2,1.1,"spice"],[-24,8,3,2,1.0,"spice"],[8,-16,2,3,1.1,"spice"],[-8,-8,2,3,1.1,"spice"],[-16,-8,3,2,1.1,"spice"],[-8,8,3,2,1.0,"spice"],[8,0,2,3,1.1,"spice"],[-8,8,2,3,1.1,"spice"],[0,-8,3,2,1.1,"spice"],[8,8,3,2,1.0,"spice"],[8,16,2,3,1.1,"spice"],[-8,24,2,3,1.1,"spice"],[16,-8,3,2,1.1,"spice"],[24,8,3,2,1.0,"spice"],[8,32,2,3,1.1,"spice"],[-8,40,2,3,1.1,"spice"],[32,-8,3,2,1.1,"spice"],[40,8,3,2,1.0,"spice"],[8,48,2,3,1.1,"spice"],[-8,56,2,3,1.1,"spice"],[48,-8,3,2,1.1,"spice"],[56,8,3,2,1.0,"spice"],[8,64,2,3,1.1,"spice"],[-8,72,2,3,1.1,"spice"],[64,-8,3,2,1.1,"spice"],[72,8,3,2,1.0,"spice"],[0,0,5,5,1.5,"spice"],[-20,-20,3,3,1.0,"crate"],[20,20,3,3,1.0,"crate"],[20,-46,2,2,1.0,"spice"],[-20,-32,2,2,1.1,"spice"],[20,-12,2,2,1.0,"spice"],[-20,12,2,2,1.1,"spice"],[20,32,2,2,1.0,"spice"],[-20,46,2,2,1.1,"spice"],[-46,-20,2,2,1.0,"spice"],[-32,20,2,2,1.1,"spice"],[-12,-20,2,2,1.0,"spice"],[12,20,2,2,1.1,"spice"],[32,-20,2,2,1.0,"spice"],[46,20,2,2,1.1,"spice"],[4,-20,2,2,0.9,"crate"],[-4,20,2,2,0.9,"crate"]], roads:[[0,0,6,148],[0,0,148,6],[-35,0,3,148],[35,0,3,148],[0,-35,148,3],[0,35,148,3],[-20,0,2.6,148],[20,0,2.6,148],[0,-20,148,2.6],[0,20,148,2.6]], signs:[[0,6,3.14159,"SOUK ->"],[0,-6,0,"SOUK ->"],[-36,3,1.5708,"<- CARPET ALLEY"],[36,3,-1.5708,"SPICE ST ->"],[-13,-7.5,0,"HAMMAM"],[13,7.5,3.14159,"TEA HOUSE"],[-43,-36.5,0,"BAZAAR"],[43,36.5,3.14159,"OLD GATE"]], lamps:[[6,-60],[-6,-50],[6,-40],[-6,-30],[6,-20],[-6,-10],[6,0],[-6,10],[6,20],[-6,30],[6,40],[-6,50],[6,60],[-6,70],[-60,-6],[-40,-6],[-20,-6],[0,-6],[20,-6],[40,-6],[60,-6]], trees:[[-20,-52],[52,20],[-52,-20],[20,52]],
     barrels:[[-14,-14],[14,14],[-30,8],[30,-8]], barriers:[],
-    heals:[[-20,-20],[20,20],[-20,20],[20,-20],[0,54],[0,-54],[-54,0],[54,0]], peaks:[], stalls:[[6.5,-46,0],[-6.5,-39,1],[-46,6.5,1],[-39,-6.5,0],[6.5,-30,0],[-6.5,-23,1],[-30,6.5,1],[-23,-6.5,0],[6.5,-16,0],[-6.5,-9,1],[-16,6.5,1],[-9,-6.5,0],[6.5,16,0],[-6.5,23,1],[16,6.5,1],[23,-6.5,0],[6.5,30,0],[-6.5,37,1],[30,6.5,1],[37,-6.5,0],[6.5,46,0],[-6.5,53,1],[46,6.5,1],[53,-6.5,0]], flags:[[8,8,5],[-8,-8,5],[8,-35,5],[-8,35,5],[35,8,5],[-35,-8,5]],
+    heals:[[-20,-20],[20,20],[-20,20],[20,-20],[0,54],[0,-54],[-54,0],[54,0]], peaks:[], stalls:[[6.5,-46,0],[-6.5,-39,1],[-46,6.5,1],[-39,-6.5,0],[6.5,-30,0],[-6.5,-23,1],[-30,6.5,1],[-23,-6.5,0],[6.5,-16,0],[-6.5,-9,1],[-16,6.5,1],[-9,-6.5,0],[6.5,16,0],[-6.5,23,1],[16,6.5,1],[23,-6.5,0],[6.5,30,0],[-6.5,37,1],[30,6.5,1],[37,-6.5,0],[6.5,46,0],[-6.5,53,1],[46,6.5,1],[53,-6.5,0],[17.5,-46,1],[22.5,-39,0],[17.5,-30,1],[22.5,-23,0],[17.5,-16,1],[22.5,-9,0],[17.5,16,1],[22.5,23,0],[17.5,30,1],[22.5,37,0],[17.5,46,1],[22.5,53,0],[-17.5,-46,0],[-22.5,-39,1],[-17.5,-30,0],[-22.5,-23,1],[-17.5,-16,0],[-22.5,-9,1],[-17.5,16,0],[-22.5,23,1],[-17.5,30,0],[-22.5,37,1],[-17.5,46,0],[-22.5,53,1],[-46,17.5,0],[-39,22.5,1],[-30,17.5,0],[-23,22.5,1],[-16,17.5,0],[-9,22.5,1],[16,17.5,0],[23,22.5,1],[30,17.5,0],[37,22.5,1],[46,17.5,0],[53,22.5,1],[-46,-17.5,1],[-39,-22.5,0],[-30,-17.5,1],[-23,-22.5,0],[-16,-17.5,1],[-9,-22.5,0],[16,-17.5,1],[23,-22.5,0],[30,-17.5,1],[37,-22.5,0],[46,-17.5,1],[53,-22.5,0]], flags:[[8,8,5],[-8,-8,5],[8,-35,5],[-8,35,5],[35,8,5],[-35,-8,5],[17,17,5],[-17,-17,5],[17,-17,5],[-17,17,5],[4,20,5],[-4,-20,5],[20,4,5],[-20,-4,5],[38,20,5],[-38,-20,5]],
+    shops:[[-12,-27,8,10,"SPICE & STEEL",0,["W3","W4","T"]],[13,27,11,8,"PHANTOM SOUK",2,["W5","G:bounty","T"]],[-29,-13,10,9,"CARPET CHARMS",0,["G:armor","G:regen","T"]],[42,28,11,11,"TEA & TONICS",1,["G:dash","G:mags","T"]]],
+    crowd:[[4.5,-44],[-4.5,-30],[4.5,-14],[-4.5,2],[4.5,18],[-4.5,34],[4.5,50],[-44,-4.5],[-28,4.5],[44,4.5],[28,-4.5],[-52,-4.5],[52,4.5],[-4.5,-52],[4.5,60],[-17,8],[23,-30]],
+    bunting:[[0,-52,13,0],[0,-36,13,0],[0,-20,13,0],[0,20,13,0],[0,36,13,0],[0,52,13,0],[-52,0,13,1],[-20,0,13,1],[20,0,13,1],[52,0,13,1],[-35,0,7,1],[35,0,7,1]],
     colors:{ spice:0xc2482e, crate:0x9a7d4f, wall:0x8a6f52 }
   }
 };
@@ -1009,7 +1027,7 @@ function buildMap(key){
   curMapKey = key;
   var def = MAPS[key];
   if (mapGroup){ scene.remove(mapGroup); }
-  mapGroup = new THREE.Group(); colliders = []; wallMeshes = []; healStations = []; flagMeshes = []; ambientPts = null;
+  mapGroup = new THREE.Group(); colliders = []; wallMeshes = []; healStations = []; flagMeshes = []; ambientPts = null; shopZones = []; crowdMeshes = []; buntingMeshes = []; nearShop = null;
   scene.background = new THREE.Color(def.sky);
   scene.fog = new THREE.Fog(def.fog, 22, def.fogFar);
   var shadows = QUALITY !== "low";
@@ -1221,9 +1239,83 @@ function buildMap(key){
     mapGroup.add(flag);
     flagMeshes.push({ mesh: flag, phase: fi * 1.3, x: fl[0], z: fl[1] });
   });
+  // ---- Enterable bazaar shops (souk): real interiors you can walk into and buy from ----
+  (def.shops || []).forEach(function(sh, shi){
+    var cx = sh[0], cz = sh[1], w = sh[2], d = sh[3], sname = sh[4];
+    var f = def.facades[sh[5] % def.facades.length];
+    var wallMat = new THREE.MeshLambertMaterial({ map: facadeTex(f, clamp(Math.round(w / 2.9), 2, 5), 2, def.litChance, 3100 + shi * 71, false) });
+    var H = 3.4, T = 0.45;
+    var rug = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.6, d - 0.6), new THREE.MeshLambertMaterial({ color: shi % 2 ? 0x1d6f6a : 0x9c2b2e }));
+    rug.rotation.x = -Math.PI / 2; rug.position.set(cx, 0.04, cz); rug.receiveShadow = shadows; mapGroup.add(rug);
+    addBox(cx, cz - d / 2 + T / 2, w, T, H, 0xffffff, wallMat);
+    addBox(cx - w / 2 + T / 2, cz, T, d, H, 0xffffff, wallMat);
+    addBox(cx + w / 2 - T / 2, cz, T, d, H, 0xffffff, wallMat);
+    var doorW = 3.0, segW = (w - doorW) / 2;
+    addBox(cx - doorW / 2 - segW / 2, cz + d / 2 - T / 2, segW, T, H, 0xffffff, wallMat);
+    addBox(cx + doorW / 2 + segW / 2, cz + d / 2 - T / 2, segW, T, H, 0xffffff, wallMat);
+    var lintel = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.3, H - 2.35, T + 0.06), wallMat);
+    lintel.position.set(cx, 2.35 + (H - 2.35) / 2, cz + d / 2 - T / 2); lintel.castShadow = shadows; mapGroup.add(lintel);
+    var roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.9, 0.28, d + 0.9), roofMat);
+    roof.position.set(cx, H + 0.14, cz); roof.castShadow = shadows; mapGroup.add(roof);
+    if (def.domes){
+      var sdome = new THREE.Mesh(new THREE.SphereGeometry(Math.min(w, d) * 0.3, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: shi % 2 ? 0xd9a441 : 0x14b8a6 }));
+      sdome.position.set(cx, H + 0.28, cz); sdome.castShadow = shadows; mapGroup.add(sdome);
+    }
+    addBox(cx, cz - d / 2 + 1.15, w - 1.4, 0.8, 1.5, 0x8a6a42, crateMat);
+    for (var gi2 = 0; gi2 < 6; gi2++){
+      var gd = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.5), new THREE.MeshLambertMaterial({ color: stallCols[(shi + gi2) % stallCols.length] }));
+      gd.position.set(cx - w / 2 + 1.2 + gi2 * (w - 2.4) / 5, 1.7, cz - d / 2 + 1.15); gd.castShadow = shadows; mapGroup.add(gd);
+    }
+    [-1, 1].forEach(function(sd){
+      addBox(cx + sd * (w / 2 - 0.85), cz + 0.4, 0.7, d - 3.2, 1.15, 0x8a6a42, crateMat);
+      for (var gi3 = 0; gi3 < 3; gi3++){
+        var gd2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.34, 0.45), new THREE.MeshLambertMaterial({ color: stallCols[(shi + gi3 + 2) % stallCols.length] }));
+        gd2.position.set(cx + sd * (w / 2 - 0.85), 1.32, cz - 0.8 + gi3 * 1.1); mapGroup.add(gd2);
+      }
+    });
+    var lampBall = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
+    lampBall.position.set(cx, 2.7, cz + 0.5); mapGroup.add(lampBall);
+    if (shi < 2){ var pl2 = new THREE.PointLight(0xffbe78, 0.85, 10); pl2.position.set(cx, 2.6, cz + 0.5); mapGroup.add(pl2); }
+    var awn2 = new THREE.Mesh(new THREE.BoxGeometry(Math.min(w - 0.6, 6.4), 0.09, 1.7), new THREE.MeshLambertMaterial({ color: stallCols[shi % stallCols.length] }));
+    awn2.position.set(cx, 2.62, cz + d / 2 + 0.75); awn2.rotation.x = -0.3; awn2.castShadow = shadows; mapGroup.add(awn2);
+    var swp = 2.7 + sname.length * 0.52;
+    var sgrp = new THREE.Group();
+    var sboard = new THREE.Mesh(new THREE.BoxGeometry(swp + 0.12, 1.14, 0.09), new THREE.MeshLambertMaterial({ color: 0x10151d }));
+    var sface = new THREE.Mesh(new THREE.PlaneGeometry(swp, 1.02), new THREE.MeshBasicMaterial({ map: signTex(sname) }));
+    sface.position.z = 0.055; sgrp.add(sboard); sgrp.add(sface);
+    sgrp.position.set(cx, 3.1, cz + d / 2 + 0.42); mapGroup.add(sgrp);
+    addBox(cx - w / 2 + 0.9, cz + d / 2 + 0.85, 1.1, 1.1, 1.0, 0x9a7d4f, crateMat);
+    shopZones.push({ x: cx, z: cz, hw: w / 2 + 0.7, hd: d / 2 + 1.4, name: sname, stock: sh[6] || [] });
+  });
+  // ---- Crowd figures: shoppers, hikers and city folk who bob and look around ----
+  var crowdCols = [0xd8573f, 0x3f7ad8, 0x3fae6a, 0xe0a83c, 0x9a5fd0, 0xe8e2d8, 0x37b8ae, 0xd86a9a];
+  (def.crowd || []).forEach(function(cp, ci){
+    var grpC = new THREE.Group(); grpC.position.set(cp[0], 0, cp[1]);
+    var legsC = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.5, 0.3), new THREE.MeshLambertMaterial({ color: 0x2c3138 })); legsC.position.y = 0.25; grpC.add(legsC);
+    var bodyC = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.85, 0.34), new THREE.MeshLambertMaterial({ color: crowdCols[ci % crowdCols.length] })); bodyC.position.y = 0.92; bodyC.castShadow = shadows; grpC.add(bodyC);
+    var headC = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), new THREE.MeshLambertMaterial({ color: 0xe8c39a })); headC.position.y = 1.55; grpC.add(headC);
+    if (ci % 3 === 0){ var hat = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.14, 10), new THREE.MeshLambertMaterial({ color: crowdCols[(ci + 3) % crowdCols.length] })); hat.position.y = 1.78; grpC.add(hat); }
+    grpC.rotation.y = (ci * 1.7) % 6.28;
+    mapGroup.add(grpC);
+    crowdMeshes.push({ grp: grpC, phase: ci * 0.9, baseRot: grpC.rotation.y });
+  });
+  // ---- Bunting and string lights strung across the streets ----
+  (def.bunting || []).forEach(function(bu, bi){
+    var grpB = new THREE.Group(); grpB.position.set(bu[0], 4.3, bu[1]); grpB.rotation.y = bu[3] ? Math.PI / 2 : 0;
+    var rope = new THREE.Mesh(new THREE.BoxGeometry(bu[2], 0.04, 0.04), new THREE.MeshLambertMaterial({ color: 0x3a3f45 }));
+    grpB.add(rope);
+    var nB = Math.floor(bu[2] / 1.1);
+    for (var bi2 = 0; bi2 < nB; bi2++){
+      var tri = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.44, 0.03), new THREE.MeshLambertMaterial({ color: flagCols[(bi + bi2) % flagCols.length], side: THREE.DoubleSide }));
+      tri.position.set(-bu[2] / 2 + 0.6 + bi2 * 1.1, -0.26, 0); tri.rotation.z = bi2 % 2 ? 0.06 : -0.06;
+      grpB.add(tri);
+    }
+    mapGroup.add(grpB);
+    buntingMeshes.push({ grp: grpB, phase: bi * 1.1 });
+  });
   // ---- Ambient particles: drifting dust / snow / embers so the air feels alive ----
   (function(){
-    var N = QUALITY === "low" ? 90 : 170;
+    var N = QUALITY === "low" ? 140 : 280;
     var pos = new Float32Array(N * 3);
     for (var ai = 0; ai < N; ai++){
       pos[ai * 3] = rand(-def.size, def.size); pos[ai * 3 + 1] = rand(0.4, 11); pos[ai * 3 + 2] = rand(-def.size, def.size);
@@ -1332,10 +1424,16 @@ function updateWalletUI(){
   });
   if ($("shop") && !$("shop").classList.contains("hidden")) renderShop();
 }
+var SHOP_CTX = null; // set while shopping inside a bazaar shop mid-match: { title, sub, stock }
 function renderShop(){
   var ww = $("shop-weapons"); if (!ww) return;
   ww.innerHTML = ""; $("shop-gear").innerHTML = "";
-  SHOP_WEAPONS.forEach(function(it){
+  var ctx = SHOP_CTX;
+  $("shop-title").textContent = ctx ? ctx.title : "Ruby Shop";
+  $("shop-sub").innerHTML = ctx ? ctx.sub : "Spend the rubies you earn in matches on stronger guns and gear. Owned weapons stay yours for the whole session: equip them here, then switch in game with <b>1–6</b>.";
+  var wList = SHOP_WEAPONS.filter(function(it){ return !ctx || ctx.stock.indexOf("W" + it.wi) >= 0; });
+  var gList = SHOP_GEAR.filter(function(it){ return !ctx || ctx.stock.indexOf("G:" + it.id) >= 0; });
+  wList.forEach(function(it){
     var w = WEAPONS[it.wi], owned = !!OWNED_WEAPONS[it.wi], equipped = player.weapon === it.wi;
     var d = document.createElement("div"); d.className = "shop-item" + (owned ? " owned" : "");
     d.innerHTML = '<span class="tag">Weapon · Key ' + (it.wi + 1) + '</span><b></b><p></p><div class="buy-row"><span class="price"><span class="ruby-gem"></span>' + it.price + '</span></div>';
@@ -1350,7 +1448,7 @@ function renderShop(){
     d.querySelector(".buy-row").appendChild(btn);
     ww.appendChild(d);
   });
-  SHOP_GEAR.forEach(function(it){
+  gList.forEach(function(it){
     var owned = !!GEAR[it.id];
     var d = document.createElement("div"); d.className = "shop-item" + (owned ? " owned" : "");
     d.innerHTML = '<span class="tag">Gear · Always on</span><b></b><p></p><div class="buy-row"><span class="price"><span class="ruby-gem"></span>' + it.price + '</span></div>';
@@ -1365,6 +1463,29 @@ function renderShop(){
     $("shop-gear").appendChild(d);
   });
   $("shop-ruby-num").textContent = WALLET.rubies;
+  var bz = $("shop-bazaar"), bg = $("shop-bazaar-grid");
+  if (ctx && ctx.stock.indexOf("T") >= 0 && bg){
+    bz.classList.remove("hidden"); bg.innerHTML = "";
+    var td = document.createElement("div"); td.className = "shop-item";
+    td.innerHTML = '<span class="tag">Drink · Instant</span><b>SAFFRON TONIC</b><p>Brewed right here in the bazaar: drink it now to restore full health and at least 50 armor, mid-match.</p><div class="buy-row"><span class="price"><span class="ruby-gem"></span>25</span></div>';
+    var tbtn = document.createElement("button"); tbtn.className = "buy-btn";
+    if (!player.alive){ tbtn.textContent = "You are down"; tbtn.disabled = true; }
+    else if (player.hp >= 100 && player.armor >= 50){ tbtn.textContent = "Already full"; tbtn.disabled = true; }
+    else if (WALLET.rubies < 25){ tbtn.textContent = "Need " + (25 - WALLET.rubies) + " more"; tbtn.disabled = true; }
+    else tbtn.textContent = "Buy & drink";
+    tbtn.addEventListener("click", buyTonic);
+    td.querySelector(".buy-row").appendChild(tbtn);
+    bg.appendChild(td);
+  } else if (bz){ bz.classList.add("hidden"); }
+}
+function buyTonic(){
+  if (!player.alive) return;
+  if (WALLET.rubies < 25){ toast("Not enough rubies for a tonic yet."); return; }
+  WALLET.rubies -= 25;
+  player.hp = 100; player.armor = Math.max(player.armor, 50); player.lastHurt = -99999; player._lastHpShown = 100;
+  updateWalletUI(); renderShop(); updateHUD();
+  toast("Saffron tonic downed: full health, armor topped up. Back to the fight!");
+  sfxRound(true);
 }
 function buyWeapon(wi, price){
   if (OWNED_WEAPONS[wi]){ equipWeapon(wi); renderShop(); return; }
@@ -1388,7 +1509,18 @@ function equipWeapon(wi){
   player.weapon = wi; styleGun(wi); updateHUD();
 }
 function openShop(){ renderShop(); $("shop").classList.remove("hidden"); }
-function closeShop(){ $("shop").classList.add("hidden"); }
+function openBazaarShop(shop){
+  SHOP_CTX = { title: shop.name + " · Bazaar Shop", sub: "You ducked into <b>" + shop.name + "</b> in the Souk District. The match is paused while you shop: spend your rubies, then head back out into the lanes.", stock: shop.stock };
+  G.paused = true;
+  if (document.exitPointerLock) document.exitPointerLock();
+  openShop();
+  sfxClick();
+}
+function closeShop(){
+  $("shop").classList.add("hidden");
+  var wasBazaar = !!SHOP_CTX; SHOP_CTX = null;
+  if (wasBazaar && G.playing && G.state !== "matchEnd"){ G.paused = false; lockPointer(); }
+}
 /* ---- Google sign-in (real, via Google Identity Services) ---- */
 var GIS_READY = false;
 function setAccount(name, email, picture){
@@ -1732,8 +1864,8 @@ function playerShoot(){
   if (a.mag <= 0){ startReload(); beep(240, 0.06, "square", 0.15); player.lastShot = now; return; }
   player.lastShot = now; a.mag--; player.shots++;
   sfxShoot(player.weapon);
-  var ads = mouseDownR && (player.weapon === 2 || player.weapon === 5);
-  var spread = ads ? w.spread * 0.3 : w.spread;
+  var ads = mouseDownR || zoomOn;
+  var spread = ads ? w.spread * 0.35 : w.spread;
   var from = new THREE.Vector3(); muzzle.getWorldPosition(from);
   var pellets = w.pellets || 1;
   for (var pi = 0; pi < pellets; pi++){
@@ -1775,7 +1907,7 @@ function finishReload(){
 function switchWeapon(i){
   if (i === player.weapon || player.reloading) return;
   if (!OWNED_WEAPONS[i]){ toast(WEAPONS[i].name + " is in the Ruby Shop: earn rubies, then buy it in the lobby."); return; }
-  player.weapon = i; styleGun(i); sfxClick(); updateHUD();
+  player.weapon = i; zoomOn = false; styleGun(i); sfxClick(); updateHUD();
 }
 function cycleWeapon(){
   for (var step = 1; step <= WEAPONS.length; step++){
@@ -2094,6 +2226,7 @@ function drawMinimap(){
 
 /* ---------------- Input ---------------- */
 var keys = {}, mouseDown = false, mouseDownR = false;
+var nearShop = null, zoomOn = false;
 var IS_TOUCH = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
 function lockPointer(){
   if (IS_TOUCH) return;
@@ -2131,6 +2264,12 @@ document.addEventListener("keydown", function(e){
   if (e.code === "Tab"){ e.preventDefault(); if (G.playing) showScoreboard(true); return; }
   keys[e.code] = true;
   if (!G.playing) return;
+  if (e.code === "KeyE"){
+    if (G.paused) return;
+    if (nearShop && player.alive && G.state !== "matchEnd") openBazaarShop(nearShop);
+    else zoomOn = !zoomOn;
+    return;
+  }
   if (e.code === "KeyR") startReload();
   if (e.code === "KeyL"){ showLeaderboard(); }
   if (e.code === "Digit1") switchWeapon(0);
@@ -2393,7 +2532,7 @@ function animate(){
     // movement
     if (player.alive && G.state !== "freeze"){
       var speed = keys["ShiftLeft"] || keys["ShiftRight"] ? 9.8 : 6.4;
-      if (mouseDownR) speed *= 0.55;
+      if (mouseDownR || zoomOn) speed *= 0.6;
       var fwd = (keys["KeyW"] ? 1 : 0) - (keys["KeyS"] ? 1 : 0) - stickVec.y;
       var str = (keys["KeyD"] ? 1 : 0) - (keys["KeyA"] ? 1 : 0) + stickVec.x;
       var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
@@ -2423,6 +2562,20 @@ function animate(){
       var moving = Math.hypot(player.vel.x, player.vel.z) > 0.4 && player.pos.y <= 1.71;
       bobT += dt * (moving ? 9 : 0);
     }
+    // bazaar shops: show the E prompt while you stand inside one
+    var ns = null;
+    for (var szi = 0; szi < shopZones.length; szi++){
+      var szn = shopZones[szi];
+      if (Math.abs(player.pos.x - szn.x) < szn.hw && Math.abs(player.pos.z - szn.z) < szn.hd){ ns = szn; break; }
+    }
+    if (ns !== nearShop){
+      nearShop = ns;
+      var spp = $("shop-prompt");
+      if (spp){
+        if (ns){ $("shop-prompt-name").textContent = ns.name; spp.classList.remove("hidden"); }
+        else spp.classList.add("hidden");
+      }
+    }
     // shooting
     if (mouseDown){ if (WEAPONS[player.weapon].auto || !player._semiLock){ playerShoot(); player._semiLock = true; } }
     else player._semiLock = false;
@@ -2430,10 +2583,11 @@ function animate(){
     if (G.state === "live") G.bots.forEach(function(b){ updateBot(b, dt); });
     else if (G.state === "freeze") G.bots.forEach(function(b){ b.mesh.rotation.y = b.team === "blue" ? Math.PI : 0; });
     // camera
-    var adsNow = mouseDownR && (player.weapon === 2 || player.weapon === 5);
-    var targetFov = adsNow ? 32 : SET.fov + ((keys["ShiftLeft"] || keys["ShiftRight"]) && keys["KeyW"] ? 5 : 0) + (player.dashT > 0 ? 9 : 0);
+    var isRail = player.weapon === 2 || player.weapon === 5;
+    var adsNow = mouseDownR || zoomOn;
+    var targetFov = adsNow ? (isRail ? 32 : 52) : SET.fov + ((keys["ShiftLeft"] || keys["ShiftRight"]) && keys["KeyW"] ? 5 : 0) + (player.dashT > 0 ? 9 : 0);
     if (Math.abs(camera.fov - targetFov) > 0.4){ camera.fov += (targetFov - camera.fov) * 0.35; camera.updateProjectionMatrix(); }
-    $("scope").style.opacity = adsNow ? 1 : 0;
+    $("scope").style.opacity = adsNow && isRail ? 1 : 0;
     gunKick *= Math.pow(0.0001, dt); if (gunKick < 0.0005) gunKick = 0;
     var bobY = Math.sin(bobT * 2) * 0.028, bobX = Math.cos(bobT) * 0.02;
     camera.position.set(player.pos.x + bobX * Math.cos(player.yaw), player.pos.y + bobY + gunKick * 1.4, player.pos.z - bobX * Math.sin(player.yaw));
@@ -2442,7 +2596,7 @@ function animate(){
     if (gunGroup){
       gunGroup.position.y = -0.24 + bobY * 0.6 + gunKick * 0.7;
       gunGroup.position.z = -0.45 + gunKick * 1.1;
-      gunGroup.position.x = adsNow && player.weapon === 2 ? 0 : 0.26 - (adsNow ? 0.1 : 0);
+      gunGroup.position.x = adsNow ? (isRail ? 0 : 0.12) : 0.26;
     }
     if (now - lastMm > 90){ lastMm = now; drawMinimap(); }
   }
@@ -2545,7 +2699,7 @@ $("btn-download").addEventListener("click", function(){
 
 
 /* ================= ULTIMATE UPGRADE: nav, heal, hosting, living world ================= */
-var healStations = [], flagMeshes = [], ambientPts = null;
+var healStations = [], flagMeshes = [], ambientPts = null, shopZones = [], crowdMeshes = [], buntingMeshes = [];
 var NAV = null;
 
 function makeHealSprite(){
@@ -2876,13 +3030,22 @@ function livelyLoop(){
     f.mesh.rotation.z = Math.sin(t * 4.3 + f.phase) * 0.1;
     var sc = 1 + Math.sin(t * 5.2 + f.phase) * 0.07; f.mesh.scale.set(sc, 1, 1);
   });
+  crowdMeshes.forEach(function(c){
+    c.grp.position.y = Math.abs(Math.sin(t * 2.2 + c.phase)) * 0.07;
+    c.grp.rotation.y = c.baseRot + Math.sin(t * 0.6 + c.phase) * 0.35;
+  });
+  buntingMeshes.forEach(function(b){
+    b.grp.rotation.x = Math.sin(t * 1.7 + b.phase) * 0.045;
+    b.grp.rotation.z = Math.sin(t * 1.3 + b.phase) * 0.03;
+  });
   if (ambientPts){
     ambientPts.rotation.y += dt * 0.008;
     var def = MAPS[curMapKey];
-    if (def && def.groundKind === "snow"){
+    if (def){
       var posA = ambientPts.geometry.attributes.position;
+      var fall = def.groundKind === "snow" ? 1.6 : 0.45;
       for (var i = 0; i < posA.count; i++){
-        var y = posA.getY(i) - dt * 1.6;
+        var y = posA.getY(i) - dt * fall;
         if (y < 0.3) y = 11;
         posA.setY(i, y);
       }
