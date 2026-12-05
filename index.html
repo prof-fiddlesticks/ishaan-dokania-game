@@ -460,7 +460,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <h3>Free-for-all</h3>
       <p>Everyone for themselves, instant respawns. <b>First to 20 eliminations wins.</b></p>
       <h3>Controls</h3>
-      <p><b>WASD</b> move · <b>Mouse</b> aim · <b>Click</b> shoot · <b>Right-click</b> aim down sights (railgun zooms) · <b>E</b> toggle zoom on any gun · <b>Q</b> dash (3-second cooldown) · <b>R</b> reload · <b>1 – 6</b> weapons (shop weapons unlock first) · <b>Shift</b> sprint · <b>Space</b> jump · <b>Tab</b> scoreboard · <b>Esc</b> pause. In the <b>Souk District</b>, four bazaars have real open doors: walk inside and press <b>E</b> to shop mid-match, each one stocks different weapons and gear, plus a saffron tonic that heals you on the spot. While you play, the page is locked in place: Space always jumps and never scrolls the page. Health regenerates if you stay out of fire for 4 seconds, and every map has glowing green <b>healing stations</b>: stand on a pad to heal fast (watch its charge), but bots use them too. On a phone or tablet, use the on-screen stick and buttons, including DASH.</p>
+      <p><b>WASD</b> move · <b>Mouse</b> aim · <b>Click</b> shoot · <b>Right-click</b> aim down sights (railgun zooms) · <b>E</b> toggle zoom on any gun · <b>Q</b> dash (3-second cooldown) · <b>R</b> reload · <b>1 – 6</b> weapons (shop weapons unlock first) · <b>Shift</b> sprint · <b>Space</b> jump · <b>Tab</b> scoreboard · <b>Esc</b> pause. In the <b>Souk District</b>, four bazaars have real open doors: walk inside and press <b>E</b> to shop mid-match, each one stocks different weapons and gear, plus a saffron tonic that heals you on the spot. While you play, the page is locked in place: Space always jumps and never scrolls the page. Health regenerates if you stay out of fire for 4 seconds, and every map has glowing green <b>healing stations</b>: stand on a pad to heal fast (watch its charge), but bots use them too. Every map also has stepped <b>SNIPER NEST</b> towers: climb the steps to the top deck for a high sightline, and you can hop onto crates and low walls the same way. On a phone or tablet, use the on-screen stick and buttons, including DASH.</p>
       <button class="btn primary" id="btn-howto-close">Got it</button>
     </div>
   </div>
@@ -574,7 +574,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         <div class="map-cards" id="map-cards">
           <button class="map-card on" data-map="foundry"><div class="swatch" style="background:linear-gradient(135deg,#16283f,#3f6d9e 55%,#d9b25f)"></div><b>Neo City Prime</b><span>HUGE downtown · 160m across, towers, park, plaza, string-light streets</span></button>
           <button class="map-card" data-map="canopy"><div class="swatch" style="background:linear-gradient(135deg,#33424f,#7d94a6 55%,#ffffff)"></div><b>Himalaya Ridge</b><span>Massive snowy peaks, pine forest, cabins, watchtowers, ridge paths</span></button>
-          <button class="map-card" data-map="helios"><div class="swatch" style="background:linear-gradient(135deg,#74bdf2,#f2d492 55%,#14b8a6)"></div><b>Souk District</b><span>Packed Indian/Arab bazaar · narrow lanes, 4 shops you can walk into, domes, stalls · sunny noon</span></button>
+          <button class="map-card" data-map="helios"><div class="swatch" style="background:linear-gradient(135deg,#74bdf2,#f2d492 55%,#14b8a6)"></div><b>Souk District</b><span>Packed Indian/Arab bazaar · lanes squeezed 3× narrower (1.5–2.5 m), 4 shops you can walk into, courtyard stalls, sniper towers · sunny noon</span></button>
         </div>
 
         <label class="flabel">Bot difficulty</label>
@@ -643,6 +643,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           <li><b>Pathfinding bots</b> · BFS navigation, flanks, retreats to heal</li>
           <li><b>Living world</b> · waving flags, drifting snow &amp; dust, market stalls</li>
           <li><b>Enterable bazaar shops</b> · walk into 4 Souk shops, press E, buy mid-match</li>
+          <li><b>Sniper nests</b> · stepped towers on every map: climb up, snipe over the parapet</li>
+          <li><b>Souk squeezed</b> · bazaar lanes are 3× narrower: 1.5–2.5 m knife-fight alleys</li>
           <li><b>E to zoom</b> · toggle aim-down-sights zoom on every gun</li>
           <li><b>Street life</b> · bobbing crowds, bunting &amp; string lights over the lanes</li>
           <li><b>Live minimap</b>, kill feed &amp; hitmarkers</li>
@@ -716,7 +718,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         <ul>
           <li><b style="color:#fff">Neo City Prime</b> — a full downtown 160 metres across: tower blocks with lit windows, a park, a plaza, ring roads and signed districts</li>
           <li><b style="color:#fff">Himalaya Ridge</b> — snowy giant peaks, pine forest, cabins and watchtowers on a 168-metre ridge map with falling snow</li>
-          <li><b style="color:#fff">Souk District</b> — a packed Indian/Arab bazaar under a bright noon sun: narrow lanes, domed rooftops, minarets, colourful market stalls, and four real shops with open doors you can walk into and buy from mid-match</li>
+          <li><b style="color:#fff">Souk District</b> — a packed Indian/Arab bazaar under a bright noon sun: lanes squeezed 3× narrower (1.5–2.5 m between the buildings), domed rooftops, minarets, market stalls packed into the courtyards, and four real shops with open doors you can walk into and buy from mid-match</li>
+          <li><b style="color:#fff">Sniper nests</b> — every arena has stepped towers marked SNIPER NEST: climb the steps to the parapet deck for a high, long sightline down the lanes, then hop off and keep moving</li>
         </ul>
       </div>
       <div class="new">
@@ -884,7 +887,7 @@ var MAPS = {
     ],
     buildings:[[-62,-62,11,10,16,2],[-66,-26,13,9,15,2],[-58,-18,9,9,16,1],[-66,18,9,13,16,0],[-58,26,13,9,19,2],[-26,-66,10,9,18,0],[-18,-58,10,13,11,2],[-26,-26,9,13,25,2],[-18,-18,9,13,27,0],[-26,18,12,13,22,1],[-18,26,11,11,19,0],[-26,58,13,11,18,1],[-18,66,11,13,11,0],[18,-66,11,10,17,1],[26,-58,13,13,22,1],[18,-26,13,12,25,1],[26,-18,11,12,27,2],[18,18,11,13,26,1],[26,26,11,9,23,1],[18,58,12,9,13,1],[26,66,12,12,17,0],[58,-26,12,13,14,0],[66,-18,12,11,20,1],[58,18,9,10,12,0],[66,26,12,13,12,1],[62,62,11,9,12,1]], boxes:[[10,-70,3,3,1.2,"crate"],[-10,-62,3,3,1.1,"wall"],[-70,10,3,3,1.2,"crate"],[-62,-10,3,3,1.0,"wall"],[10,-53,3,3,1.2,"crate"],[-10,-45,3,3,1.1,"wall"],[-53,10,3,3,1.2,"crate"],[-45,-10,3,3,1.0,"wall"],[10,-36,3,3,1.2,"crate"],[-10,-28,3,3,1.1,"wall"],[-36,10,3,3,1.2,"crate"],[-28,-10,3,3,1.0,"wall"],[10,-19,3,3,1.2,"crate"],[-10,-11,3,3,1.1,"wall"],[-19,10,3,3,1.2,"crate"],[-11,-10,3,3,1.0,"wall"],[10,-2,3,3,1.2,"crate"],[-10,6,3,3,1.1,"wall"],[-2,10,3,3,1.2,"crate"],[6,-10,3,3,1.0,"wall"],[10,15,3,3,1.2,"crate"],[-10,23,3,3,1.1,"wall"],[15,10,3,3,1.2,"crate"],[23,-10,3,3,1.0,"wall"],[10,32,3,3,1.2,"crate"],[-10,40,3,3,1.1,"wall"],[32,10,3,3,1.2,"crate"],[40,-10,3,3,1.0,"wall"],[10,49,3,3,1.2,"crate"],[-10,57,3,3,1.1,"wall"],[49,10,3,3,1.2,"crate"],[57,-10,3,3,1.0,"wall"],[10,66,3,3,1.2,"crate"],[-10,74,3,3,1.1,"wall"],[66,10,3,3,1.2,"crate"],[74,-10,3,3,1.0,"wall"],[0,0,7,7,1.8,"furn"],[-33,33,5,2,1.2,"crate"],[33,-33,5,2,1.2,"crate"],[-33,-33,2,5,2.2,"wall"],[33,33,2,5,2.2,"wall"],[-44,20,3,3,1.2,"crate"],[44,-20,3,3,1.1,"wall"],[-20,44,3,3,1.2,"crate"],[20,-44,3,3,1.0,"wall"],[-44,-52,3,3,1.1,"crate"],[52,44,3,3,1.2,"wall"],[36,36,4,2,1.3,"crate"],[-36,-36,4,2,1.3,"crate"],[0,24,4,4,1.4,"furn"],[0,-24,4,4,1.4,"furn"],[24,0,4,4,1.4,"furn"],[-24,0,4,4,1.4,"furn"],[58,0,3,3,1.1,"crate"],[-58,0,3,3,1.2,"wall"],[0,58,3,3,1.1,"crate"],[0,-58,3,3,1.2,"wall"],[-52,-44,3,3,1.1,"crate"],[52,52,3,3,1.2,"wall"]], roads:[[0,0,15,164],[0,0,164,15],[-44,0,9,164],[44,0,9,164],[0,-44,164,9],[0,44,164,9],[-62,62,20,20],[62,-62,20,20]], signs:[[0,8.5,3.14159,"MID ->"],[0,-8.5,0,"MID ->"],[-45,3,1.5708,"<- PARK"],[45,3,-1.5708,"PLAZA ->"],[-22,-14.5,0,"CITY HALL"],[22,14.5,3.14159,"DOWNTOWN"],[0,45.5,3.14159,"NORTH ST"],[0,-45.5,0,"SOUTH ST"],[-45,-5.5,1.5708,"FOOD COURT"],[45,5.5,-1.5708,"TRANSIT ->"]], lamps:[[8,-66],[-8,-55],[8,-44],[-8,-33],[8,-22],[-8,-11],[8,0],[-8,11],[8,22],[-8,33],[8,44],[-8,55],[8,66],[-8,77],[-66,8],[-55,-8],[-44,8],[-33,-8],[-22,8],[-11,-8],[0,8],[11,-8],[22,8],[33,-8],[44,8],[55,-8],[66,8],[77,-8],[-44,-44],[44,44],[-44,44],[44,-44],[16,16],[-16,-16],[16,-16],[-16,16]], trees:[[-66,58],[-58,66],[-62,52],[-52,62],[-70,66],[58,-58],[66,-66],[52,-62],[-70,-58],[70,58],[-52,-70],[52,70],[70,-52],[-70,52],[44,58],[-44,-58],[-58,-44],[58,44]],
     barrels:[[-12,-20],[12,24],[-24,12],[-36,20],[36,-20],[20,36],[-20,-36],[62,20],[-62,-20]], barriers:[[-4,-6,0],[4,18,0],[-20,-4,1],[20,4,1],[-14,44,1],[14,-44,1],[44,14,0],[-44,-14,0],[0,34,0],[0,-34,0]],
-    heals:[[0,14],[-62,62],[62,-62],[-62,-30],[62,30],[0,-62],[-30,62],[30,-62]], peaks:[], stalls:[[11,-11,0],[-11,11,1],[11,11,1],[-11,-11,0],[48,-48,0],[-48,48,1]], flags:[[-14,-14,7],[14,14,7],[-14,44,6],[14,-44,6],[-44,-8,6],[44,8,6],[8,44,6],[-8,-44,6],[48,62,6],[-48,-62,6]],
+    heals:[[0,14],[-62,62],[62,-62],[-62,-30],[62,30],[0,-62],[-30,62],[30,-62]], peaks:[], stalls:[[11,-11,0],[-11,11,1],[11,11,1],[-11,-11,0],[48,-48,0],[-48,48,1]], flags:[[-14,-14,7],[14,14,7],[-14,44,6],[14,-44,6],[-44,-8,6],[44,8,6],[8,44,6],[-8,-44,6],[48,62,6],[-48,-62,6]], snipes:[[36,52,2],[-36,-52,1],[56,36,0]],
     crowd:[[10,10],[-10,-10],[10,-10],[-10,10],[48,4],[-48,-4],[4,48],[-4,-48],[64,56],[-64,-56],[20,-16],[-18,14]],
     bunting:[[0,-30,15,0],[0,30,15,0],[-30,0,15,1],[30,0,15,1],[0,-58,15,0],[0,58,15,0]],
     colors:{ furn:0x8a5a34, pipe:0x5a6b72, crate:0x9a7d4f, wall:0x7d7268 }
@@ -899,7 +902,7 @@ var MAPS = {
     ],
     buildings:[[-38,-20,10,10,8,0],[30,-38,8,8,9,1],[44,18,10,8,5,2],[-20,38,5,5,17,0],[18,52,10,9,6,1],[-52,44,7,7,9,2],[56,-52,10,10,9,0],[-56,-52,8,7,9,1],[12,-58,7,7,5,2],[-8,20,5,5,17,0],[38,58,8,8,9,1],[-44,-58,7,10,7,2],[60,34,10,8,9,0],[-60,8,8,9,8,1],[24,-14,7,7,8,2],[-28,58,9,10,9,0],[-14,-38,7,6,5,1],[52,52,8,7,6,0],[-64,30,7,7,5,2]], boxes:[[-65,-55,4,2,1.6,"rock"],[-55,-68,4,2,1.3,"rock"],[-59,48,3,4,1.6,"rock"],[-54,72,4,2,2.1,"rock"],[13,-69,3,2,1.2,"rock"],[-47,-70,2,3,2.1,"rock"],[-27,71,2,3,1.7,"rock"],[-39,35,4,3,1.2,"rock"],[35,-18,2,3,2.2,"rock"],[-19,-25,3,4,1.9,"rock"],[-47,-62,2,2,1.6,"rock"],[-70,12,3,3,1.1,"rock"],[-49,-19,4,4,1.3,"rock"],[22,23,4,3,1.2,"rock"],[51,-38,3,2,1.9,"rock"],[-9,-24,2,4,1.9,"rock"],[69,-22,4,3,2.2,"rock"],[-52,35,2,2,1.2,"rock"],[0,-14,10,2,1.4,"stone"],[0,14,10,2,1.4,"stone"],[-14,0,2,10,1.4,"stone"],[14,0,2,10,1.4,"stone"],[-70,-30,3,3,1.5,"rock"],[64,64,4,3,1.8,"rock"],[-24,-52,3,2,1.4,"rock"],[48,-64,3,3,1.6,"rock"],[64,-8,2,4,1.7,"rock"],[-64,-72,4,2,1.5,"rock"],[8,72,3,3,1.3,"rock"],[-72,64,3,2,1.9,"rock"],[58,8,3,2,1.2,"rock"],[-58,-8,2,3,1.4,"rock"],[16,40,4,2,1.5,"rock"],[-40,-40,3,3,1.6,"rock"],[26,64,2,3,1.4,"rock"],[-16,66,3,2,1.2,"rock"],[0,-30,6,2,1.3,"stone"],[0,30,6,2,1.3,"stone"],[-30,0,2,6,1.3,"stone"],[30,0,2,6,1.3,"stone"]], roads:[[0,0,9,172],[0,0,172,9],[-34,34,60,7],[34,-34,60,7],[0,58,90,7],[0,-58,90,7]], signs:[[0,5.5,3.14159,"MID ->"],[0,-5.5,0,"SUMMIT ->"],[-31,3,1.5708,"<- BASE CAMP"],[31,3,-1.5708,"RIDGE ->"],[-38,-14.5,0,"PINE PASS"],[30,-32.5,0,"WATCHTOWER"],[-35,37.5,3.14159,"CABINS ->"],[35,-37.5,0,"FROZEN LAKE"],[0,59.5,3.14159,"NORTH PASS"]], lamps:[[-6,-6],[6,6],[-30,-30],[30,30],[0,-40],[0,40],[-52,0],[52,0],[-40,-6],[40,6],[-6,52],[6,-52],[24,-24],[-24,24],[-58,-58],[58,58]], trees:[[55,-11],[-15,24],[-11,31],[76,49],[-32,-59],[-44,-18],[46,67],[-22,-24],[-72,-59],[-8,29],[38,-13],[-61,-65],[18,59],[70,-43],[-53,16],[-41,39],[8,57],[73,-41],[75,-68],[-72,45],[-68,-71],[-57,47],[-58,-57],[39,63],[18,-65],[-43,11],[14,-55],[45,-57],[30,-69],[51,70],[-73,21],[21,73],[-73,-58],[-56,-53],[-47,-11],[30,8],[23,72],[41,36],[42,62],[-55,56],[55,-69],[47,-71],[-18,-48],[51,48],[-11,-74],[62,-30],[-62,58],[24,44],[-48,64],[72,20],[-76,-24],[36,-52],[10,-76],[-30,14],[44,24],[-8,-58],[66,76],[-76,72],[28,-76],[58,-76],[-24,76],[14,26],[-36,-44],[68,-58],[-68,26]],
     barrels:[[-30,-14],[36,-30],[46,26],[-18,42],[14,-54],[-50,48],[-12,-34],[50,48]], barriers:[[-5,5,0],[6,-8,1],[-12,-30,1],[12,30,0],[-48,-48,0],[48,48,1],[0,-20,0],[0,20,0]],
-    heals:[[4,4],[-58,-58],[58,58],[-58,40],[58,-40],[0,66],[0,-66],[-40,60],[40,-60]], peaks:[[-74,-74,26,36],[74,-64,30,44],[-68,70,24,32],[70,74,28,40],[0,-80,34,48],[-80,2,26,38],[80,12,30,42],[34,80,26,34],[-32,-36,12,17],[36,30,13,19],[-36,34,10,14],[-58,-24,11,15],[30,44,9,12]], stalls:[], flags:[[8,-8,6],[-8,8,6],[-34,30,6],[34,-30,6],[62,-62,6],[-62,62,6],[0,-58,6],[0,58,6]],
+    heals:[[4,4],[-58,-58],[58,58],[-58,40],[58,-40],[0,66],[0,-66],[-40,60],[40,-60]], peaks:[[-74,-74,26,36],[74,-64,30,44],[-68,70,24,32],[70,74,28,40],[0,-80,34,48],[-80,2,26,38],[80,12,30,42],[34,80,26,34],[-32,-36,12,17],[36,30,13,19],[-36,34,10,14],[-58,-24,11,15],[30,44,9,12]], stalls:[], flags:[[8,-8,6],[-8,8,6],[-34,30,6],[34,-30,6],[62,-62,6],[-62,62,6],[0,-58,6],[0,58,6]], snipes:[[22,2,3],[-36,20,2],[44,-40,0]],
     crowd:[[6,-20],[-6,20],[16,16],[-16,-16],[-36,-24],[48,-16]],
     colors:{ rock:0x707a80, stone:0x7d7668, crate:0x7a6a48 }
   },
@@ -911,12 +914,13 @@ var MAPS = {
       { wall:"#e5a868", shutter:"#9c2b2e", trim:"#fbeed2", door:"#5e2415" },
       { wall:"#e8c48d", shutter:"#1d4e89", trim:"#f7ecd4", door:"#6b3418" }
     ],
-    buildings:[[-58,-59,8,10,12,1],[-59,-42,9,10,13,0],[-58,-29,8,8,13,1],[-58,13,8,9,6,2],[-59,29,9,10,11,2],[-58,44,8,11,8,2],[-58,59,9,9,8,2],[-42,-59,8,8,7,1],[-42,-28,10,8,11,1],[-43,-12,9,10,8,0],[-44,29,11,9,11,2],[-44,58,9,11,6,0],[-28,-59,9,9,6,0],[-29,-42,11,8,11,0],[-28,-28,9,8,7,1],[-27,12,9,10,7,1],[-12,-58,9,11,7,2],[-12,-42,9,10,12,1],[-13,14,11,9,8,2],[-12,42,9,11,13,2],[-13,58,8,9,12,0],[12,-59,11,11,7,1],[13,-42,9,10,10,0],[12,-28,11,8,13,2],[14,-13,11,10,10,1],[14,43,10,8,12,0],[12,59,10,8,13,0],[28,-59,8,10,7,0],[29,-42,11,8,12,0],[28,-12,9,8,8,2],[29,14,10,10,7,2],[29,29,9,8,7,2],[27,42,9,10,13,2],[27,57,8,10,6,0],[42,-59,9,11,11,2],[44,-43,10,9,14,2],[44,-27,9,10,12,1],[42,13,11,10,9,2],[43,43,9,11,11,0],[42,59,10,11,8,1],[59,-58,8,11,8,1],[59,-43,8,11,6,1],[58,-29,8,11,12,1],[59,-12,10,9,8,2],[59,14,11,8,7,1],[57,29,10,8,6,2],[59,44,9,10,10,1],[58,58,10,10,6,0]], boxes:[[8,-64,2,3,1.1,"spice"],[-8,-56,2,3,1.1,"spice"],[-64,-8,3,2,1.1,"spice"],[-56,8,3,2,1.0,"spice"],[8,-48,2,3,1.1,"spice"],[-8,-40,2,3,1.1,"spice"],[-48,-8,3,2,1.1,"spice"],[-40,8,3,2,1.0,"spice"],[8,-32,2,3,1.1,"spice"],[-8,-24,2,3,1.1,"spice"],[-32,-8,3,2,1.1,"spice"],[-24,8,3,2,1.0,"spice"],[8,-16,2,3,1.1,"spice"],[-8,-8,2,3,1.1,"spice"],[-16,-8,3,2,1.1,"spice"],[-8,8,3,2,1.0,"spice"],[8,0,2,3,1.1,"spice"],[-8,8,2,3,1.1,"spice"],[0,-8,3,2,1.1,"spice"],[8,8,3,2,1.0,"spice"],[8,16,2,3,1.1,"spice"],[-8,24,2,3,1.1,"spice"],[16,-8,3,2,1.1,"spice"],[24,8,3,2,1.0,"spice"],[8,32,2,3,1.1,"spice"],[-8,40,2,3,1.1,"spice"],[32,-8,3,2,1.1,"spice"],[40,8,3,2,1.0,"spice"],[8,48,2,3,1.1,"spice"],[-8,56,2,3,1.1,"spice"],[48,-8,3,2,1.1,"spice"],[56,8,3,2,1.0,"spice"],[8,64,2,3,1.1,"spice"],[-8,72,2,3,1.1,"spice"],[64,-8,3,2,1.1,"spice"],[72,8,3,2,1.0,"spice"],[0,0,5,5,1.5,"spice"],[-20,-20,3,3,1.0,"crate"],[20,20,3,3,1.0,"crate"],[20,-46,2,2,1.0,"spice"],[-20,-32,2,2,1.1,"spice"],[20,-12,2,2,1.0,"spice"],[-20,12,2,2,1.1,"spice"],[20,32,2,2,1.0,"spice"],[-20,46,2,2,1.1,"spice"],[-46,-20,2,2,1.0,"spice"],[-32,20,2,2,1.1,"spice"],[-12,-20,2,2,1.0,"spice"],[12,20,2,2,1.1,"spice"],[32,-20,2,2,1.0,"spice"],[46,20,2,2,1.1,"spice"],[4,-20,2,2,0.9,"crate"],[-4,20,2,2,0.9,"crate"]], roads:[[0,0,6,148],[0,0,148,6],[-35,0,3,148],[35,0,3,148],[0,-35,148,3],[0,35,148,3],[-20,0,2.6,148],[20,0,2.6,148],[0,-20,148,2.6],[0,20,148,2.6]], signs:[[0,6,3.14159,"SOUK ->"],[0,-6,0,"SOUK ->"],[-36,3,1.5708,"<- CARPET ALLEY"],[36,3,-1.5708,"SPICE ST ->"],[-13,-7.5,0,"HAMMAM"],[13,7.5,3.14159,"TEA HOUSE"],[-43,-36.5,0,"BAZAAR"],[43,36.5,3.14159,"OLD GATE"]], lamps:[[6,-60],[-6,-50],[6,-40],[-6,-30],[6,-20],[-6,-10],[6,0],[-6,10],[6,20],[-6,30],[6,40],[-6,50],[6,60],[-6,70],[-60,-6],[-40,-6],[-20,-6],[0,-6],[20,-6],[40,-6],[60,-6]], trees:[[-20,-52],[52,20],[-52,-20],[20,52]],
-    barrels:[[-14,-14],[14,14],[-30,8],[30,-8]], barriers:[],
-    heals:[[-20,-20],[20,20],[-20,20],[20,-20],[0,54],[0,-54],[-54,0],[54,0]], peaks:[], stalls:[[6.5,-46,0],[-6.5,-39,1],[-46,6.5,1],[-39,-6.5,0],[6.5,-30,0],[-6.5,-23,1],[-30,6.5,1],[-23,-6.5,0],[6.5,-16,0],[-6.5,-9,1],[-16,6.5,1],[-9,-6.5,0],[6.5,16,0],[-6.5,23,1],[16,6.5,1],[23,-6.5,0],[6.5,30,0],[-6.5,37,1],[30,6.5,1],[37,-6.5,0],[6.5,46,0],[-6.5,53,1],[46,6.5,1],[53,-6.5,0],[17.5,-46,1],[22.5,-39,0],[17.5,-30,1],[22.5,-23,0],[17.5,-16,1],[22.5,-9,0],[17.5,16,1],[22.5,23,0],[17.5,30,1],[22.5,37,0],[17.5,46,1],[22.5,53,0],[-17.5,-46,0],[-22.5,-39,1],[-17.5,-30,0],[-22.5,-23,1],[-17.5,-16,0],[-22.5,-9,1],[-17.5,16,0],[-22.5,23,1],[-17.5,30,0],[-22.5,37,1],[-17.5,46,0],[-22.5,53,1],[-46,17.5,0],[-39,22.5,1],[-30,17.5,0],[-23,22.5,1],[-16,17.5,0],[-9,22.5,1],[16,17.5,0],[23,22.5,1],[30,17.5,0],[37,22.5,1],[46,17.5,0],[53,22.5,1],[-46,-17.5,1],[-39,-22.5,0],[-30,-17.5,1],[-23,-22.5,0],[-16,-17.5,1],[-9,-22.5,0],[16,-17.5,1],[23,-22.5,0],[30,-17.5,1],[37,-22.5,0],[46,-17.5,1],[53,-22.5,0]], flags:[[8,8,5],[-8,-8,5],[8,-35,5],[-8,35,5],[35,8,5],[-35,-8,5],[17,17,5],[-17,-17,5],[17,-17,5],[-17,17,5],[4,20,5],[-4,-20,5],[20,4,5],[-20,-4,5],[38,20,5],[-38,-20,5]],
+    buildings:[[-60,-60,12.5,14.5,12,1],[-60,-42,13.5,12.5,13,0],[-60,-29,12.5,10.5,13,1],[-60,9.5,12.5,15,6,2],[-60,29,13.5,13,11,2],[-60,44,12.5,14,8,2],[-60,60,13.5,13.5,8,2],[-42,-60,12,12.5,7,1],[-42,-28,13,12.5,11,1],[-43,-9.5,13.5,16,8,0],[-44,29,15.5,13.5,11,2],[-44,60,13.5,15.5,6,0],[-28,-60,13,13.5,6,0],[-29,-42,15.5,12.5,11,0],[-28,-28,12,12.5,7,1],[-27,9.5,13.5,16,7,1],[-9.5,-60,15,15.5,7,2],[-9.5,-42,15,14.5,12,1],[-9.5,9.5,17,15,8,2],[-9.5,42,15,15.5,13,2],[-9.5,60,14,13.5,12,0],[9.5,-60,17,15.5,7,1],[9.5,-42,15,13.5,10,0],[9.5,-28,17,11.5,13,2],[9.5,-9.5,16,16,10,1],[9.5,43,16,12.5,12,0],[9.5,60,16,12.5,13,0],[28,-60,12,14.5,7,0],[29,-42,14,12.5,12,0],[28,-9.5,13.5,14,8,2],[29,9.5,11,16,7,2],[29,29,13.5,10.1,7,2],[27,42,13.5,12.9,13,2],[27,60,12.5,14.5,6,0],[42,-60,13,15.5,11,2],[44,-43,13,13.5,14,2],[44,-27,13.5,14.5,12,1],[42,9.5,12,16,9,2],[43,43,13.5,14.8,11,0],[42,60,14.5,15.5,8,1],[60,-60,12.5,15.5,8,1],[60,-43,12.5,12.5,6,1],[60,-29,12.5,12.5,12,1],[60,-9.5,14.5,15,8,2],[60,9.5,15.5,14,7,1],[60,29,14.5,12.5,6,2],[60,44,13.5,14.5,10,1],[60,60,14.5,14.5,6,0]], boxes:[[-45,-44,3,3,1.2,"spice"],[27.6,-26,3,3,1.2,"spice"],[-7,26,3,3,1.1,"spice"],[43.7,-9,3,3,1.2,"spice"],[-43.7,10.4,3,3,1.1,"spice"],[-26.5,44,3,3,1.2,"spice"],[0,0,2.2,2.2,1.4,"spice"],[19.4,-19.6,2,2,1.0,"crate"],[-19.4,-19.6,2,2,1.0,"crate"],[19.4,19.6,2,2,1.1,"crate"],[-19.4,19.6,2,2,1.1,"crate"],[69,40,2,2,1.0,"spice"],[-69,-40,2,2,1.0,"spice"],[40,-69,2,2,1.1,"spice"],[-40,69,2,2,1.1,"spice"],[-45,-48,2,2,1.0,"crate"],[27.6,-30,2,2,0.9,"crate"],[-7,30,2,2,0.9,"crate"],[43.7,-13,2,2,1.0,"crate"]], roads:[[0.25,0,1.8,148],[0.25,0,148,1.8],[-35.5,0,1.6,148],[35.5,0,1.6,148],[0,-35.5,148,1.6],[0,35.5,148,1.6],[-19.5,0,1.6,148],[19.5,0,1.6,148],[0,-19.5,148,1.6],[0,19.5,148,1.6],[-52.5,0,1.5,148],[52.5,0,1.5,148],[0,-52.5,148,1.5],[0,52.5,148,1.5]], signs:[[0,3.4,3.14159,"SOUK ->"],[0,-3.4,0,"SOUK ->"],[-35.5,2.5,1.5708,"<- CARPET ALLEY"],[35.5,-2.5,-1.5708,"SPICE ST ->"],[-19.4,-22.5,0,"HAMMAM"],[19.4,22.5,3.14159,"TEA HOUSE"],[-45,-36.5,0,"BAZAAR"],[45,36.5,3.14159,"OLD GATE"]], lamps:[[-43,-42],[29.6,-24],[-5,28],[45.7,-7],[-41.7,12.4],[-24.5,46],[11,12.7],[66,0],[-66,0],[0,66],[0,-66]], trees:[[-52,-52],[36,-35],[-18,33],[52,-18]],
+    barrels:[[-45,-40],[23.6,-26],[-11,26],[39.7,-9]], barriers:[],
+    heals:[[-19.4,-19.6],[19.4,19.6],[-19.4,19.6],[19.4,-19.6],[0,52],[0,-52],[-52.5,0],[52,0]], peaks:[], stalls:[[-49,-48,0],[-41,-48,1],[-49,-40,1],[-41,-40,0],[23.6,-30,1],[31.6,-30,0],[23.6,-22,0],[31.6,-22,1],[-11,22,0],[-3,22,1],[-11,30,1],[-3,30,0],[39.7,-13,1],[47.7,-13,0],[39.7,-5,0],[47.7,-5,1],[-47.7,6.4,1],[-39.7,6.4,0],[-47.7,14.4,0],[-39.7,14.4,1],[-30.5,40,1],[-22.5,40,0],[-30.5,48,0],[-22.5,48,1],[7,6.7,0],[15,6.7,1],[7,14.7,1],[15,14.7,0],[69.5,16,1],[-69.5,-16,1],[16,-69.5,0],[-16,69.5,0]], flags:[[-53,-44,5],[35,-26,5],[-7,18,5],[52,-9,5],[-52,10,5],[0,-66,5],[0,66,5],[66,20,5]],
     shops:[[-12,-27,8,10,"SPICE & STEEL",0,["W3","W4","T"]],[13,27,11,8,"PHANTOM SOUK",2,["W5","G:bounty","T"]],[-29,-13,10,9,"CARPET CHARMS",0,["G:armor","G:regen","T"]],[42,28,11,11,"TEA & TONICS",1,["G:dash","G:mags","T"]]],
-    crowd:[[4.5,-44],[-4.5,-30],[4.5,-14],[-4.5,2],[4.5,18],[-4.5,34],[4.5,50],[-44,-4.5],[-28,4.5],[44,4.5],[28,-4.5],[-52,-4.5],[52,4.5],[-4.5,-52],[4.5,60],[-17,8],[23,-30]],
-    bunting:[[0,-52,13,0],[0,-36,13,0],[0,-20,13,0],[0,20,13,0],[0,36,13,0],[0,52,13,0],[-52,0,13,1],[-20,0,13,1],[20,0,13,1],[52,0,13,1],[-35,0,7,1],[35,0,7,1]],
+    snipes:[[0,-19.6,0],[0,20,1],[19.4,0,3]],
+    crowd:[[-45,-38],[27,-20],[-7,20],[44,-15],[-44,16],[-26,38],[11,5],[0,-30],[-1.2,30],[30,0.8],[-30,-1.2],[0,60],[0,-60]],
+    bunting:[[0,-44,5,0],[0,-35,5,0],[0,35,5,0],[0,44,5,0],[-35,0,5,1],[35,0,5,1],[-19.4,0,5,1],[0,-52,6,0],[0,52,6,0]],
     colors:{ spice:0xc2482e, crate:0x9a7d4f, wall:0x8a6f52 }
   }
 };
@@ -1287,6 +1291,39 @@ function buildMap(key){
     addBox(cx - w / 2 + 0.9, cz + d / 2 + 0.85, 1.1, 1.1, 1.0, 0x9a7d4f, crateMat);
     shopZones.push({ x: cx, z: cz, hw: w / 2 + 0.7, hd: d / 2 + 1.4, name: sname, stock: sh[6] || [] });
   });
+  // ---- Sniper perches: stepped towers with a parapet, built for long sightlines ----
+  (def.snipes || []).forEach(function(sn){
+    var px = sn[0], pz = sn[1], rot = sn[2] || 0;
+    var dirX = rot === 2 ? 1 : rot === 3 ? -1 : 0;
+    var dirZ = rot === 0 ? 1 : rot === 1 ? -1 : 0;
+    addBox(px, pz, 3.6, 3.6, 3.2, 0x6b5a43, crateMat);
+    colliders[colliders.length - 1].perch = true;
+    for (var stp = 0; stp < 3; stp++){
+      var hh = 2.4 - stp * 0.8, off = 2.275 + stp * 0.95;
+      var sx2 = px + dirX * off, sz2 = pz + dirZ * off;
+      if (dirX) addBox(sx2, sz2, 0.95, 1.7, hh, 0x6b5a43, crateMat);
+      else addBox(sx2, sz2, 1.7, 0.95, hh, 0x6b5a43, crateMat);
+      colliders[colliders.length - 1].perch = true;
+    }
+    var deck = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.3), new THREE.MeshLambertMaterial({ color: 0xb3541e }));
+    deck.rotation.x = -Math.PI / 2; deck.position.set(px, 3.22, pz); mapGroup.add(deck);
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(sd){
+      if (sd[0] === dirX && sd[1] === dirZ) return; // leave the stair side open
+      var pm = new THREE.Mesh(new THREE.BoxGeometry(sd[0] ? 0.18 : 3.6, 0.55, sd[0] ? 3.6 : 0.18), new THREE.MeshLambertMaterial({ color: 0x3a3f45 }));
+      pm.position.set(px + sd[0] * 1.71, 3.48, pz + sd[1] * 1.71); pm.castShadow = shadows;
+      mapGroup.add(pm); wallMeshes.push(pm);
+    });
+    var sgrp2 = new THREE.Group();
+    var sboard2 = new THREE.Mesh(new THREE.BoxGeometry(6.9, 1.14, 0.09), new THREE.MeshLambertMaterial({ color: 0x10151d }));
+    var sface2 = new THREE.Mesh(new THREE.PlaneGeometry(6.78, 1.02), new THREE.MeshBasicMaterial({ map: signTex("SNIPER NEST") }));
+    sface2.position.z = 0.055; sgrp2.add(sboard2); sgrp2.add(sface2);
+    sgrp2.position.set(px + dirX * 2.6, 2.7, pz + dirZ * 2.6); sgrp2.rotation.y = Math.atan2(dirX, dirZ);
+    mapGroup.add(sgrp2);
+    var spotLight = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffb02e }));
+    spotLight.position.set(px, 4.6, pz); mapGroup.add(spotLight);
+    var spotPole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.4, 6), lampPoleMat);
+    spotPole.position.set(px, 3.9, pz); mapGroup.add(spotPole);
+  });
   // ---- Crowd figures: shoppers, hikers and city folk who bob and look around ----
   var crowdCols = [0xd8573f, 0x3f7ad8, 0x3fae6a, 0xe0a83c, 0x9a5fd0, 0xe8e2d8, 0x37b8ae, 0xd86a9a];
   (def.crowd || []).forEach(function(cp, ci){
@@ -1615,12 +1652,13 @@ function resetAmmo(){ player.ammo = WEAPONS.map(function(w){ return { mag:effMag
 resetAmmo();
 
 /* ---------------- Collision helpers ---------------- */
-function collide(pos, radius){
+function collide(pos, radius, feet){
   var s = MAPS[curMapKey].size;
   pos.x = clamp(pos.x, -s+radius, s-radius);
   pos.z = clamp(pos.z, -s+radius, s-radius);
   for (var i=0;i<colliders.length;i++){
     var c = colliders[i];
+    if (feet !== undefined && c.h <= feet + 0.9) continue; // top is at/below step-up reach: you stand on it instead
     if (pos.x > c.minX-radius && pos.x < c.maxX+radius && pos.z > c.minZ-radius && pos.z < c.maxZ+radius){
       var dxl = pos.x - (c.minX-radius), dxr = (c.maxX+radius) - pos.x;
       var dzl = pos.z - (c.minZ-radius), dzr = (c.maxZ+radius) - pos.z;
@@ -1630,11 +1668,24 @@ function collide(pos, radius){
     }
   }
 }
+/* Highest standable top under a point (crates, barriers, perch steps/platforms),
+   capped so tall buildings never count. 0 means open ground. */
+function supportHeight(x, z, cap){
+  var best = 0;
+  for (var i=0;i<colliders.length;i++){
+    var c = colliders[i];
+    if (c.h > cap || c.h <= best) continue;
+    if (x > c.minX - 0.18 && x < c.maxX + 0.18 && z > c.minZ - 0.18 && z < c.maxZ + 0.18) best = c.h;
+  }
+  return best;
+}
 function losBlocked(ax, az, bx, bz){
   // 2D segment vs wall AABBs (walls taller than 1.2 block sight)
   for (var i=0;i<colliders.length;i++){
     var c = colliders[i];
     if (c.h < 1.2) continue;
+    // a fighter standing ON a low top (perch, crate) is visible over it, not hidden inside it
+    if (c.h <= 3.4 && ((ax > c.minX - 0.3 && ax < c.maxX + 0.3 && az > c.minZ - 0.3 && az < c.maxZ + 0.3) || (bx > c.minX - 0.3 && bx < c.maxX + 0.3 && bz > c.minZ - 0.3 && bz < c.maxZ + 0.3))) continue;
     if (segRect(ax, az, bx, bz, c.minX, c.minZ, c.maxX, c.maxZ)) return true;
   }
   return false;
@@ -1666,8 +1717,8 @@ var SPAWN_ZONES = {
     blue: [[0,78],[0,58],[34,58],[-34,34],[-58,40],[58,58],[8,30],[-52,0]]
   },
   helios: { /* Souk District */
-    red:  [[0,-66],[0,-54],[0,-35],[35,-35],[-35,-35],[20,-20],[-20,-20],[35,0],[-54,0]],
-    blue: [[0,66],[0,54],[0,35],[35,35],[-35,35],[20,20],[-20,20],[-35,0],[54,0]]
+    red:  [[0,-66],[0,-52],[0,-35.5],[35.5,-35.5],[-35.5,-35.5],[19.4,-19.6],[-19.4,-19.6],[35.5,0],[-52.5,0]],
+    blue: [[0,66],[0,52],[0,35.5],[35.5,35.5],[-35.5,35.5],[19.4,19.6],[-19.4,19.6],[-35.5,0],[52,0]]
   }
 };
 function spawnPoints(team){
@@ -2596,13 +2647,17 @@ function animate(){
         player.dashT -= dt;
         player.vel.x = player.dashDirX * 23; player.vel.z = player.dashDirZ * 23;
       }
-      if ((keys["Space"]) && player.pos.y <= 1.71) player.vel.y = 6.6;
+      var feetNow = player.pos.y - 1.7;
+      var supNow = supportHeight(player.pos.x, player.pos.z, feetNow + 0.9);
+      if ((keys["Space"]) && player.vel.y === 0 && player.pos.y <= 1.7 + supNow + 0.02) player.vel.y = 6.6;
       player.vel.y -= 17 * dt;
-      player.pos.x += player.vel.x * dt; collide(player.pos, 0.45);
-      player.pos.z += player.vel.z * dt; collide(player.pos, 0.45);
+      player.pos.x += player.vel.x * dt; collide(player.pos, 0.45, feetNow);
+      player.pos.z += player.vel.z * dt; collide(player.pos, 0.45, feetNow);
       player.pos.y += player.vel.y * dt;
-      if (player.pos.y < 1.7){ player.pos.y = 1.7; player.vel.y = 0; }
-      var moving = Math.hypot(player.vel.x, player.vel.z) > 0.4 && player.pos.y <= 1.71;
+      var supLand = supportHeight(player.pos.x, player.pos.z, Math.max(feetNow, player.pos.y - 1.7) + 0.9);
+      var floorY = 1.7 + supLand;
+      if (player.pos.y < floorY){ player.pos.y = floorY; player.vel.y = 0; }
+      var moving = Math.hypot(player.vel.x, player.vel.z) > 0.4 && player.pos.y <= floorY + 0.01;
       bobT += dt * (moving ? 9 : 0);
     }
     // bazaar shops: show the E prompt while you stand inside one
@@ -2769,7 +2824,7 @@ function nearestHeal(x, z, minCharge){
 
 /* ---- BFS navigation grid over the colliders (bots path around buildings) ---- */
 function buildNavGrid(){
-  var size = MAPS[curMapKey].size, cell = 5;
+  var size = MAPS[curMapKey].size, cell = 2;
   var N = Math.ceil(size * 2 / cell);
   var grid = new Uint8Array(N * N);
   for (var gz = 0; gz < N; gz++) for (var gx = 0; gx < N; gx++){
@@ -2777,7 +2832,7 @@ function buildNavGrid(){
     for (var i = 0; i < colliders.length; i++){
       var c = colliders[i];
       if (c.h < 0.55) continue;
-      if (wx > c.minX - 1.1 && wx < c.maxX + 1.1 && wz > c.minZ - 1.1 && wz < c.maxZ + 1.1){ blocked = 1; break; }
+      if (wx > c.minX - 0.22 && wx < c.maxX + 0.22 && wz > c.minZ - 0.22 && wz < c.maxZ + 0.22){ blocked = 1; break; }
     }
     grid[gz * N + gx] = blocked;
   }
@@ -2792,6 +2847,19 @@ function findPath(sx, sz, tx, tz){
   var N = NAV.N, total = N * N;
   var s = navCell(sx, sz), g = navCell(tx, tz);
   var si = s[1] * N + s[0], gi = g[1] * N + g[0];
+  // endpoints can sit in a blocked cell (tight spawn corridors, heal pads, a player up on a perch):
+  // snap each to the nearest free cell so BFS still finds a route, then steer the last step directly
+  function freeCell(idx){
+    if (!NAV.grid[idx]) return idx;
+    var cx0 = idx % N, cz0 = (idx / N) | 0;
+    for (var r = 1; r <= 4; r++) for (var dz2 = -r; dz2 <= r; dz2++) for (var dx2 = -r; dx2 <= r; dx2++){
+      var nx2 = cx0 + dx2, nz2 = cz0 + dz2;
+      if (nx2 < 0 || nz2 < 0 || nx2 >= N || nz2 >= N) continue;
+      if (!NAV.grid[nz2 * N + nx2]) return nz2 * N + nx2;
+    }
+    return idx;
+  }
+  si = freeCell(si); gi = freeCell(gi);
   if (si === gi) return [{ x: tx, z: tz }];
   var prev = new Int32Array(total).fill(-2);
   var q = new Int32Array(total), qh = 0, qt = 0;
