@@ -1560,7 +1560,8 @@ function closeShop(){
 }
 /* ---- Google sign-in (real, via Google Identity Services) ---- */
 var GIS_READY = false;
-function setAccount(name, email, picture){
+var GIS_PROMPTED = false;
+function setAccount(name, email, picture, restored){
   ACCOUNT.signedIn = true; ACCOUNT.name = name; ACCOUNT.email = email;
   $("profile-name").textContent = name;
   $("profile-email").textContent = email;
@@ -1579,9 +1580,10 @@ function setAccount(name, email, picture){
   $("guest-note").classList.add("hidden");
   $("callsign").value = name;
   $("signin").classList.add("hidden");
-  if (!ACCOUNT.bonusClaimed){ ACCOUNT.bonusClaimed = true; addRubies(50, true); toast("Signed in as " + name + " · +50 bonus rubies added."); }
+  if (restored){ toast("Welcome back, " + name + " · still signed in."); }
+  else if (!ACCOUNT.bonusClaimed){ ACCOUNT.bonusClaimed = true; addRubies(50, true); toast("Signed in as " + name + " · +50 bonus rubies added."); }
   else toast("Signed in as " + name + ".");
-  sfxClick();
+  if (!restored) sfxClick();
 }
 function handleGoogleCredential(response){
   try{
@@ -1593,13 +1595,13 @@ function handleGoogleCredential(response){
     }).join(""));
     var payload = JSON.parse(json);
     if (!payload.email){ toast("Google did not share an email for that account. Try again."); return; }
-    setAccount(payload.name || payload.email, payload.email, payload.picture || "");
+    setAccount(payload.name || payload.email, payload.email, payload.picture || "", response.select_by === "auto");
   }catch(e){ toast("Google sign-in did not complete. Please try again."); }
 }
 function tryInitGoogle(){
   if (!GOOGLE_CLIENT_ID || !window.google || !google.accounts || !google.accounts.id) return false;
   if (!GIS_READY){
-    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential, auto_select: false, cancel_on_tap_outside: true });
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential, auto_select: true, cancel_on_tap_outside: true });
     GIS_READY = true;
   }
   var host = $("gis-button");
@@ -1607,6 +1609,10 @@ function tryInitGoogle(){
     google.accounts.id.renderButton(host, { theme:"filled_blue", size:"large", shape:"pill", text:"signin_with", width: 280 });
   }
   var st = $("gis-status"); if (st) st.textContent = "Use the Google button above to sign in.";
+  if (!GIS_PROMPTED){
+    GIS_PROMPTED = true;
+    try{ google.accounts.id["prompt"](); }catch(e){} /* GIS One Tap call: auto_select restores a returning Google session on load, so a reload keeps you signed in */
+  }
   return true;
 }
 function openSignin(){
@@ -3242,6 +3248,11 @@ updateHUD();
 updateWalletUI();
 renderLeaderboard();
 tryInitGoogle();
+var gisBootTries = 0;
+var gisBootTimer = setInterval(function(){
+  gisBootTries++;
+  if (tryInitGoogle() || gisBootTries >= 40) clearInterval(gisBootTimer);
+}, 250); /* Google's script loads async: keep retrying so auto sign-in can restore the session after a reload */
 animate();
 </script>
 </body>
