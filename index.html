@@ -552,6 +552,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           <button class="signout-btn" id="btn-signout" type="button">Sign out</button>
         </div>
         <span class="guest-note" id="guest-note">Playing as guest · sign in for +50 bonus rubies</span>
+        <span class="guest-note" id="persist-note" style="display:none">This view blocks saved sign-ins, so a reload signs you out here. Open <a href="https://novabreach.onrender.com" target="_blank" rel="noopener" style="color:var(--accent)">novabreach.onrender.com</a> in your browser to stay signed in.</span>
       </div>
       <div class="acct-right">
         <span class="ruby-pill"><span class="ruby-gem"></span><span id="lobby-ruby-num">0</span>&nbsp;rubies</span>
@@ -1426,28 +1427,65 @@ var WEAPONS = [
 /* ---------------- Rubies, account & shop ---------------- */
 var GOOGLE_CLIENT_ID = "698731009376-f956e2nail5j8qb4v65hscr8jqn9kjvp.apps.googleusercontent.com"; /* Nova Breach · project nova-breach-516805 · real Google Identity Services sign-in */
 var ACCOUNT = { signedIn:false, name:"", email:"", picture:"", bonusClaimed:false };
-/* ---- Saved sign-in profile (browser local storage) ----
+/* ---- Saved sign-in profile (verified browser storage) ----
    Google's auto sign-in alone does not reliably restore a session after a
-   reload, so the signed-in profile is saved here on sign-in and restored on
+   reload, so the signed-in profile is saved on sign-in and restored on
    every page load. Sign-out clears it and sets a flag so the user stays
-   signed out until they choose to sign in again. */
+   signed out until they choose to sign in again.
+
+   Why this is written the way it is: the previous version used localStorage
+   alone, inside a try/catch. When the game is shown inside a sandboxed
+   embedded view (no allow-same-origin), EVERY localStorage access throws a
+   SecurityError, the catch swallowed it, and the profile was never written
+   at all: sign-in worked for the visit, a reload always came back as a
+   guest, and nothing anywhere said why. So storage here is channelled and
+   VERIFIED: localStorage first, a long-lived cookie as a second channel,
+   and STORAGE_OK records whether any channel actually round-trips a value.
+   If none does, the lobby says so out loud and points at the full site,
+   where the save works, instead of failing silently. */
 var PROFILE_KEY = "nb_profile_v1";
 var SIGNOUT_KEY = "nb_signed_out_v1";
+function lsSet(k, v){ try{ localStorage.setItem(k, v); return localStorage.getItem(k) === v; }catch(e){ return false; } }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsRemove(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function ckSet(k, v){
+  try{
+    document.cookie = k + "=" + encodeURIComponent(v) + "; max-age=31536000; path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+    return ckGet(k) === v;
+  }catch(e){ return false; }
+}
+function ckGet(k){
+  try{
+    var parts = ("; " + document.cookie).split("; " + k + "=");
+    if (parts.length < 2) return null;
+    return decodeURIComponent(parts.pop().split(";").shift());
+  }catch(e){ return null; }
+}
+function ckRemove(k){ try{ document.cookie = k + "=; max-age=0; path=/; SameSite=Lax"; }catch(e){} }
+function storeSet(k, v){ var ok = lsSet(k, v); ckSet(k, v); return ok || ckGet(k) === v; }
+function storeGet(k){ return lsGet(k) || ckGet(k); }
+function storeRemove(k){ lsRemove(k); ckRemove(k); }
+var STORAGE_OK = (function(){
+  try{ if (lsSet("__nb_probe", "1")){ lsRemove("__nb_probe"); return true; } }catch(e){}
+  try{ if (ckSet("__nb_probe", "1")){ ckRemove("__nb_probe"); return true; } }catch(e){}
+  return false;
+})();
 function saveProfile(){
   try{
     var cs = ($("callsign").value || "").trim();
-    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name:ACCOUNT.name, email:ACCOUNT.email, picture:ACCOUNT.picture || "", callsign: cs || ACCOUNT.name }));
-    localStorage.removeItem(SIGNOUT_KEY);
+    storeSet(PROFILE_KEY, JSON.stringify({ name:ACCOUNT.name, email:ACCOUNT.email, picture:ACCOUNT.picture || "", callsign: cs || ACCOUNT.name }));
+    storeRemove(SIGNOUT_KEY);
   }catch(e){}
 }
 function loadProfile(){
-  try{ var raw = localStorage.getItem(PROFILE_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+  try{ var raw = storeGet(PROFILE_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
 }
 function clearSavedProfile(){
-  try{ localStorage.removeItem(PROFILE_KEY); localStorage.setItem(SIGNOUT_KEY, "1"); }catch(e){}
+  storeRemove(PROFILE_KEY);
+  storeSet(SIGNOUT_KEY, "1");
 }
 function signedOutChosen(){
-  try{ return localStorage.getItem(SIGNOUT_KEY) === "1"; }catch(e){ return false; }
+  return storeGet(SIGNOUT_KEY) === "1";
 }
 var WALLET = { rubies:0, earned:0, matchEarned:0, lost:0, matchLost:0 };
 var DEATH_RUBY_COST = 10;
@@ -3283,6 +3321,12 @@ var savedProfile = loadProfile();
 if (savedProfile && savedProfile.email && !signedOutChosen()){
   setAccount(savedProfile.name || savedProfile.email, savedProfile.email, savedProfile.picture || "", true);
   if (savedProfile.callsign){ $("callsign").value = savedProfile.callsign; saveProfile(); }
+}
+if (!STORAGE_OK){
+  /* No storage channel round-trips in this view (sandboxed embed): a reload
+     cannot keep the sign-in here, so say that instead of failing silently. */
+  var persistNote = $("persist-note"); if (persistNote) persistNote.style.display = "";
+  try{ console.warn("Nova Breach: browser storage is blocked in this view, so a sign-in cannot be saved across reloads here. Open novabreach.onrender.com in a browser to stay signed in."); }catch(e){}
 }
 tryInitGoogle();
 var gisBootTries = 0;
